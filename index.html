@@ -7,6 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
+    select option { background-color: #020617; color: #f8fafc; }
     body { font-family: 'Noto Sans Georgian', sans-serif; }
     .modal-backdrop { background-color: rgba(2, 6, 23, 0.78); backdrop-filter: blur(4px); }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
@@ -517,18 +518,18 @@
     }
 
     function populateDistrictSelects() {
-      const heroSelect = document.getElementById('hero-district');
-      const filterSelect = document.getElementById('filter-district');
-      const reqSelect = document.getElementById('req-district');
-      const spSelect = document.getElementById('sp-district');
-
-      const allOption = `<option value="all">ყველა ქალაქი / უბანი</option>`;
       const districtOptions = DISTRICTS.map(d => `<option value="${d}">${d}</option>`).join('');
+      const allOption = `<option value="all">ყველა ქალაქი / უბანი</option>`;
 
-      heroSelect.innerHTML = allOption + districtOptions;
-      filterSelect.innerHTML = allOption + districtOptions;
-      reqSelect.innerHTML = districtOptions;
-      spSelect.innerHTML = districtOptions;
+      ['hero-district', 'filter-district'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = allOption + districtOptions;
+      });
+
+      ['req-district', 'sp-district'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = districtOptions;
+      });
     }
 
     function showToast(msg) {
