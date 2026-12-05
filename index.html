@@ -3,274 +3,111 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>serviso.ge — სანდო ხელოსნები, რემონტი და დასუფთავება</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    select option { background-color: #0b1124; color: #f8fafc; }
-    body {
-      font-family: 'Noto Sans Georgian', sans-serif;
-      background-color: #050816;
-      background-image:
-        radial-gradient(ellipse 80% 55% at 50% -8%, rgba(59, 130, 246, 0.24), transparent 70%),
-        radial-gradient(ellipse 55% 45% at 12% 28%, rgba(139, 92, 246, 0.16), transparent 65%),
-        radial-gradient(ellipse 55% 45% at 88% 52%, rgba(14, 165, 233, 0.14), transparent 65%),
-        radial-gradient(ellipse 65% 45% at 50% 95%, rgba(99, 102, 241, 0.14), transparent 70%);
-      background-attachment: fixed;
-    }
-    .glass-panel {
-      background: rgba(15, 23, 42, 0.62);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      box-shadow: 0 20px 45px -15px rgba(2, 6, 23, 0.65);
-    }
-    .glass-card {
-      background: rgba(15, 23, 42, 0.56);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(148, 163, 184, 0.15);
-      box-shadow: 0 12px 30px -12px rgba(2, 6, 23, 0.55);
-    }
-    .glass-card:hover {
-      background: rgba(23, 35, 62, 0.72);
-      border-color: rgba(96, 165, 250, 0.45);
-      box-shadow: 0 18px 38px -12px rgba(37, 99, 235, 0.22);
-    }
-    .glass-input {
-      background: rgba(9, 15, 30, 0.72);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-    }
-    .glass-input:focus {
-      border-color: rgba(96, 165, 250, 0.75);
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
-    }
-    .modal-backdrop { background-color: rgba(2, 6, 23, 0.78); backdrop-filter: blur(8px); }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-    .animate-fade { animation: fadeIn 0.25s ease-out; }
-  </style>
+  <meta name="theme-color" content="#051120" />
+  <meta name="description" content="serviso.ge — მოძებნე სანტექნიკოსი, ელექტრიკოსი, დასუფთავება და სხვა ადგილობრივი სერვისები საქართველოში." />
+  <title>serviso.ge — იპოვე სანდო ხელოსანი მარტივად</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/tailwind.css" />
+  <link rel="stylesheet" href="assets/site.css" />
 </head>
 <body class="text-slate-100 antialiased min-h-screen">
-
-  <!-- HEADER -->
-  <header class="sticky top-0 z-40 bg-slate-950/65 backdrop-blur-xl border-b border-white/10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-
-
-      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
-        <a href="#catalog" class="hover:text-blue-400 transition">სპეციალისტები</a>
-        <a href="#categories" class="hover:text-blue-400 transition">კატეგორიები</a>
-        <a href="#how-it-works" class="hover:text-blue-400 transition">როგორ მუშაობს</a>
-        <button type="button" onclick="openSupportModal()" class="hover:text-blue-400 transition">დახმარების ცენტრი</button>
-        <button type="button" onclick="openAddSpecialistModal()" class="text-blue-400 font-semibold hover:text-blue-300 transition">+ პროფილის დამატება</button>
+  <header class="site-header" id="top">
+    <div class="site-container header-inner">
+      <a class="brand" href="#home" aria-label="serviso.ge — მთავარი გვერდი">
+        <svg class="brand-icon" viewBox="0 0 54 54" aria-hidden="true"><defs><linearGradient id="brandGradient" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#1676ff"/><stop offset=".48" stop-color="#00c2ff"/><stop offset="1" stop-color="#70ddff"/></linearGradient></defs><path fill="url(#brandGradient)" d="M27 2 50 14v10l-12 6 12 7v7L27 56 4 44V33l12-6L4 20V14L27 2Zm0 12-9 5 19 10-10 6-23-12v8l23 12 10-5-19-10 9-5 23 12v-8L27 14Z" transform="translate(0 -3)"/></svg>
+        <span>სერვისო<span class="brand-dot">.ge</span></span>
+      </a>
+      <nav class="desktop-nav" aria-label="მთავარი ნავიგაცია">
+        <a href="#home" class="nav-link nav-active"><span class="nav-symbol">⌂</span> მთავარი</a>
+        <a href="#catalog" class="nav-link">▦ &nbsp;სერვისები <span class="nav-chev">⌄</span></a>
+        <a href="#categories" class="nav-link">◈ &nbsp;კატეგორიები <span class="nav-chev">⌄</span></a>
+        <a href="#search" class="nav-link">♧ &nbsp;რეგიონები</a>
+        <a href="#how-it-works" class="nav-link">▤ &nbsp;როგორ მუშაობს</a>
       </nav>
-
-      <div class="flex items-center gap-2 sm:gap-3">
-        <button id="header-admin-btn" type="button" onclick="openAdminGate()" class="hidden inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl border border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800 transition" title="საიტის მფლობელის პანელი">
-          <span>⚙️</span>
-          <span class="hidden sm:inline">ადმინ პანელი</span>
-          <span id="admin-revenue-pill" class="bg-emerald-600 text-white text-[11px] font-bold px-1.5 py-0.5 rounded-md">0₾</span>
-        </button>
-
-        <button type="button" onclick="openRequestModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl shadow-sm transition">
-          გამოგზავნე მოთხოვნა
-        </button>
+      <div class="header-actions">
+        <button class="nav-icon-button" type="button" onclick="document.getElementById('filter-search').focus();document.getElementById('catalog').scrollIntoView({behavior:'smooth'})" title="ძიება" aria-label="ძიება"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg></button>
+        <button class="nav-icon-button" type="button" onclick="openSupportModal()" title="დახმარება" aria-label="დახმარება"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg></button>
+        <button id="header-admin-btn" type="button" onclick="openAdminGate()" class="hidden header-admin" title="საიტის მფლობელის პანელი">⚙ <span>ადმინი</span> <span id="admin-revenue-pill">0₾</span></button>
+        <button type="button" onclick="openRequestModal()" class="top-secondary">მოთხოვნა</button>
+        <button type="button" onclick="openAddSpecialistModal()" class="top-primary"><span>♧</span> რეგისტრაცია</button>
+        <button type="button" class="mobile-menu-toggle" onclick="toggleMobileNav()" aria-label="მენიუს გახსნა" aria-expanded="false" id="menu-toggle">☰</button>
       </div>
     </div>
+    <nav class="mobile-nav" id="mobile-nav" aria-label="მობილური ნავიგაცია" hidden>
+      <a href="#home" onclick="toggleMobileNav(false)">მთავარი</a>
+      <a href="#catalog" onclick="toggleMobileNav(false)">სერვისები</a>
+      <a href="#categories" onclick="toggleMobileNav(false)">კატეგორიები</a>
+      <a href="#how-it-works" onclick="toggleMobileNav(false)">როგორ მუშაობს</a>
+      <button onclick="openSupportModal();toggleMobileNav(false)" type="button">დახმარების ცენტრი</button>
+    </nav>
   </header>
 
-  <!-- HERO SECTION -->
-  <section class="relative text-white py-14 sm:py-20 border-b border-white/10 overflow-hidden">
-    <div class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[560px] h-[260px] rounded-full bg-blue-500/20 blur-3xl"></div>
-    <div class="pointer-events-none absolute top-12 right-10 w-64 h-64 rounded-full bg-purple-500/15 blur-3xl"></div>
-    <div class="relative max-w-5xl mx-auto px-4 sm:px-6 text-center">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-300 text-xs font-medium mb-6">
-        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        გადამოწმებული ხელოსნები და სერვისები შენს უბანში
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-house" aria-hidden="true"></div>
+      <div class="hero-glow-left" aria-hidden="true"></div>
+      <div class="site-container hero-content">
+        <span class="hero-pill"><span class="gold-crown">♛</span> სანდო პროფესიონალები • საქართველოს მასშტაბით</span>
+        <h1>იპოვე სანდო ხელოსანი ან <br><span>დასუფთავების სერვისი სწრაფად</span></h1>
+        <p class="hero-subtitle">სანტექნიკა, ელექტრიკა, გადაზიდვები, ევაკუატორი, რემონტი, დასუფთავება<br class="wide-only"> და სხვა საყოფაცხოვრებო სერვისები — მარტივად, სწრაფად და სანდოდ.</p>
+        <form id="search" class="hero-search" onsubmit="event.preventDefault();applyHeroSearch()">
+          <label class="search-field" aria-label="აირჩიე სერვისი"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            <select id="hero-category" aria-label="სერვისის კატეგორია"><option value="all">ყველა სერვისი</option><option value="plumbing">სანტექნიკა და გათბობა</option><option value="electric">ელექტრიკა</option><option value="painter">მალიარი</option><option value="renovation">რემონტი და ხელოსნები</option><option value="cleaning">დასუფთავება</option><option value="facade_cleaning">ვიტრაჟების წმენდა</option><option value="cleaning_service">კლინინგ სერვისი</option><option value="window_cleaning">ფანჯრების წმენდა</option><option value="industrial_climbing">სამრეწველო ალპინიზმი</option><option value="tow_truck">ევაკუატორი</option></select>
+          </label>
+          <label class="search-field" aria-label="აირჩიე ქალაქი ან უბანი"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            <select id="hero-district" aria-label="ქალაქი ან უბანი"><option value="all">ყველა ქალაქი / უბანი</option></select>
+          </label>
+          <button class="hero-search-btn" type="submit"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg> მოძებნე</button>
+        </form>
+        <div class="popular-chips"><span>პოპულარული ძიება:</span><button type="button" onclick="selectCategory('plumbing')">სანტექნიკა</button><button type="button" onclick="selectCategory('electric')">ელექტრიკა</button><button type="button" onclick="selectCategory('cleaning')">დასუფთავება</button><button type="button" onclick="selectCategory('renovation')">რემონტი</button><button type="button" onclick="selectCategory('tow_truck')">ევაკუატორი</button></div>
       </div>
-      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight mb-4">
-        იპოვე სანდო ხელოსანი ან დასუფთავების სერვისი სწრაფად
-      </h1>
-      <p class="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto mb-8">
-        სანტექნიკი, ელექტრიკი, მალიარი,  ევაკუატორი , სრული მაშტაბური  სერვისი — შეარჩიე სპეციალისტი უბნისა და საჭიროების მიხედვით ან დატოვე მოთხოვნა
-      </p>
+    </section>
 
-      <!-- SEARCH BAR -->
-      <div class="glass-panel p-2.5 sm:p-3 rounded-2xl max-w-4xl mx-auto grid grid-cols-1 sm:grid-cols-12 gap-2.5 text-slate-100">
-        <div class="sm:col-span-5">
-          <select id="hero-category" class="w-full h-12 px-3.5 rounded-xl glass-input text-sm font-medium text-white outline-none transition">
-            <option value="all">ყველა სერვისი</option>
-            <option value="plumbing">სანტექნიკა და გათბობა</option>
-            <option value="electric">ელექტრიკი</option>
-            <option value="painter">მალიარი</option>
-            <option value="renovation">რემონტი და ხელოსნები</option>
-            <option value="cleaning">დასუფთავება</option>
-            <option value="facade_cleaning">ვიტრაჟების წმენდა</option>
-            <option value="cleaning_service">კლინინგ სერვისი</option>
-            <option value="window_cleaning">ფანჯრების წმენდა</option>
-            <option value="industrial_climbing">სამრეწველო ალპინიზმი</option>
-            <option value="tow_truck">ევაკუატორი</option>
-          </select>
-        </div>
-        <div class="sm:col-span-4">
-          <select id="hero-district" class="w-full h-12 px-3.5 rounded-xl glass-input text-sm font-medium text-white outline-none transition">
-            <option value="all">ყველა ქალაქი / უბანი</option>
-          </select>
-        </div>
-        <div class="sm:col-span-3">
-          <button type="button" onclick="applyHeroSearch()" class="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-sm transition shadow-sm">
-            მოძებნე
-          </button>
-        </div>
-      </div>
-
-      <div class="mt-6 flex flex-wrap items-center justify-center gap-4 text-sm">
-        <span class="text-slate-400">ვერ პოულობ სასურველ დროს?</span>
-        <button type="button" onclick="openRequestModal()" class="text-amber-400 hover:text-amber-300 font-semibold underline underline-offset-4">
-          დატოვე განაცხადი და თავად დაგიკავშირდებიან →
-        </button>
-        <button type="button" onclick="openSupportModal()" class="text-blue-400 hover:text-blue-300 font-semibold underline underline-offset-4">
-          🎧 დახმარების ცენტრი
-        </button>
-      </div>
-    </div>
-  </section>
-
-  <!-- POPULAR CATEGORIES -->
-  <section id="categories" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-    <div class="flex items-center justify-between mb-6">
-      <h2 class="text-xl sm:text-2xl font-bold text-white">პოპულარული კატეგორიები</h2>
-      <button type="button" onclick="selectCategory('all')" class="text-sm font-semibold text-blue-400 hover:text-blue-300">ყველას ნახვა</button>
-    </div>
-
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <button type="button" onclick="selectCategory('plumbing')" class="category-card glass-card text-left p-5 rounded-2xl transition group" data-cat="plumbing">
-        <div class="w-11 h-11 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center text-xl mb-3 group-hover:scale-105 transition">🔧</div>
-        <h3 class="font-bold text-white mb-1">სანტექნიკა და გათბობა</h3>
-        <p class="text-xs text-slate-400 leading-relaxed">გაჟონვა, ონკანები, ცენტრალური გათბობის ქვაბები, მილები</p>
-      </button>
-
-      <button type="button" onclick="selectCategory('electric')" class="category-card glass-card text-left p-5 rounded-2xl transition group" data-cat="electric">
-        <div class="w-11 h-11 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-xl mb-3 group-hover:scale-105 transition">⚡</div>
-        <h3 class="font-bold text-white mb-1">ელექტრიკა</h3>
-        <p class="text-xs text-slate-400 leading-relaxed">გაყვანილობა, ჭაღები, ავტომატები, სწრაფი გამოძახება</p>
-      </button>
-
-      <button type="button" onclick="selectCategory('renovation')" class="category-card glass-card text-left p-5 rounded-2xl transition group" data-cat="renovation">
-        <div class="w-11 h-11 rounded-xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center text-xl mb-3 group-hover:scale-105 transition">🏠</div>
-        <h3 class="font-bold text-white mb-1">რემონტი და ხელოსნები</h3>
-        <p class="text-xs text-slate-400 leading-relaxed">სრული და კოსმეტიკური რემონტი, ავეჯის აწყობა, კარ-ფანჯარა</p>
-      </button>
-
-      <button type="button" onclick="selectCategory('cleaning')" class="category-card glass-card text-left p-5 rounded-2xl transition group" data-cat="cleaning">
-        <div class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-xl mb-3 group-hover:scale-105 transition">✨</div>
-        <h3 class="font-bold text-white mb-1">დასუფთავება</h3>
-        <p class="text-xs text-slate-400 leading-relaxed">რემონტის შემდგომი, გენერალური და ყოველდღიური დალაგება</p>
-      </button>
-    </div>
-  </section>
-
-  <!-- CATALOG SECTION -->
-  <section id="catalog" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <div class="glass-panel p-4 sm:p-5 rounded-2xl mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-      <div>
-        <h2 class="text-xl font-bold text-white">სპეციალისტების კატალოგი</h2>
-        <p id="results-count" class="text-xs text-slate-400 mt-0.5">ნაპოვნია 0 აქტიური სპეციალისტი</p>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2.5">
-        <input id="filter-search" oninput="renderSpecialists()" type="text" placeholder="ძიება სახელით ან სერვისით..." class="h-10 px-3.5 rounded-xl glass-input text-sm text-white placeholder-slate-400 outline-none w-full sm:w-56 transition" />
-
-        <select id="filter-category" onchange="renderSpecialists()" class="h-10 px-3 rounded-xl glass-input text-sm text-white outline-none transition">
-          <option value="all">ყველა კატეგორია</option>
-          <option value="plumbing">სანტექნიკა</option>
-          <option value="electric">ელექტრიკი</option>
-          <option value="painter">მალიარი</option>
-          <option value="renovation">რემონტი</option>
-          <option value="cleaning">დასუფთავება</option>
-          <option value="facade_cleaning">ვიტრაჟების წმენდა</option>
-          <option value="cleaning_service">კლინინგ სერვისი</option>
-          <option value="window_cleaning">ფანჯრების წმენდა</option>
-          <option value="industrial_climbing">სამრეწველო ალპინიზმი</option>
-          <option value="tow_truck">ევაკუატორი</option>
-        </select>
-
-        <select id="filter-district" onchange="renderSpecialists()" class="h-10 px-3 rounded-xl glass-input text-sm text-white outline-none transition">
-          <option value="all">ყველა ქალაქი / უბანი</option>
-        </select>
-
-        <label class="inline-flex items-center gap-2 text-xs font-medium text-amber-300 bg-amber-500/10 border border-amber-500/30 px-3 h-10 rounded-xl cursor-pointer">
-          <input id="filter-top" onchange="renderSpecialists()" type="checkbox" class="rounded text-amber-500 focus:ring-amber-500" />
-          მხოლოდ TOP
-        </label>
+    <div class="site-container trust-container">
+      <div class="trust-bar" aria-label="პლატფორმის უპირატესობები">
+        <div class="trust-item"><span class="trust-icon">♧</span><span><strong>სხვადასხვა სერვისი</strong><small>ყველა საჭირო პროფესიონალი</small></span></div>
+        <div class="trust-item"><span class="trust-icon">♢</span><span><strong>მარტივი ძიება</strong><small>შეარჩიე კატეგორია და უბანი</small></span></div>
+        <div class="trust-item"><span class="trust-icon trust-icon-amber">ϟ</span><span><strong>პირდაპირი კონტაქტი</strong><small>დაუკავშირდი სპეციალისტს</small></span></div>
+        <div class="trust-item"><span class="trust-icon">♧</span><span><strong>მთელი საქართველო</strong><small>სერვისები ქალაქისა და რეგიონის მიხედვით</small></span></div>
       </div>
     </div>
 
-    <div id="specialists-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-  </section>
-
-  <!-- HOW IT WORKS -->
-  <section id="how-it-works" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-    <div class="glass-panel rounded-3xl p-6 sm:p-10">
-      <div class="text-center max-w-xl mx-auto mb-10">
-        <h2 class="text-2xl font-bold text-white mb-2">როგორ მუშაობს serviso.ge?</h2>
-        <p class="text-sm text-slate-400">სამი მარტივი ნაბიჯი სასურველი სპეციალისტის საპოვნელად</p>
+    <section id="categories" class="site-container categories-section">
+      <div class="section-heading"><h2>პოპულარული კატეგორიები</h2><button type="button" onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})">ყველას ნახვა <span aria-hidden="true">→</span></button></div>
+      <div class="category-grid">
+        <button type="button" class="visual-category-card" onclick="selectCategory('plumbing')" aria-label="სანტექნიკა და გათბობა"><img src="assets/category-plumbing.webp" alt="სანტექნიკა და გათბობა" /></button>
+        <button type="button" class="visual-category-card" onclick="selectCategory('electric')" aria-label="ელექტრიკა"><img src="assets/category-electric.webp" alt="ელექტრიკა" /></button>
+        <button type="button" class="visual-category-card" onclick="selectCategory('renovation')" aria-label="რემონტი და ხელოსნები"><img src="assets/category-renovation.webp" alt="რემონტი და ხელოსნები" /></button>
+        <button type="button" class="visual-category-card" onclick="selectCategory('cleaning')" aria-label="დასუფთავება"><img src="assets/category-cleaning.webp" alt="დასუფთავება" /></button>
       </div>
+    </section>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <div class="flex flex-col items-center text-center">
-          <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white font-extrabold text-lg flex items-center justify-center mb-4">1</div>
-          <h3 class="font-bold text-white mb-1.5">აირჩიე სერვისი და უბანი</h3>
-          <p class="text-sm text-slate-400">გაფილტრე კატალოგი შენი ლოკაციის მიხედვით ან შეავსე მოკლე განაცხადი.</p>
-        </div>
-        <div class="flex flex-col items-center text-center">
-          <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white font-extrabold text-lg flex items-center justify-center mb-4">2</div>
-          <h3 class="font-bold text-white mb-1.5">ნახე ნამუშევრები და ფასები</h3>
-          <p class="text-sm text-slate-400">შეადარე პროფილები, შესრულებული პროექტები და საორიენტაციო ტარიფები.</p>
-        </div>
-        <div class="flex flex-col items-center text-center">
-          <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white font-extrabold text-lg flex items-center justify-center mb-4">3</div>
-          <h3 class="font-bold text-white mb-1.5">დაუკავშირდი პირდაპირ</h3>
-          <p class="text-sm text-slate-400">შეუთანხმდი დეტალებსა და დროზე შუამავლებისა და ზედმეტი საკომისიოს გარეშე.</p>
+    <section id="catalog" class="site-container catalog-section">
+      <div class="catalog-heading"><h2>უახლესი განცხადებები</h2><div class="catalog-tabs" aria-label="კატეგორიები"><button type="button" onclick="selectCategory('all')" class="catalog-tab selected" data-filter-tab="all">ყველა</button><button type="button" onclick="selectCategory('plumbing')" class="catalog-tab" data-filter-tab="plumbing">სანტექნიკა</button><button type="button" onclick="selectCategory('electric')" class="catalog-tab" data-filter-tab="electric">ელექტრიკა</button><button type="button" onclick="selectCategory('renovation')" class="catalog-tab" data-filter-tab="renovation">რემონტი</button><button type="button" onclick="selectCategory('cleaning')" class="catalog-tab" data-filter-tab="cleaning">დასუფთავება</button></div></div>
+      <div class="catalog-filter-panel">
+        <div><h3>სპეციალისტების კატალოგი</h3><p id="results-count">ნაპოვნია 0 აქტიური სპეციალისტი</p></div>
+        <div class="catalog-controls">
+          <input id="filter-search" oninput="renderSpecialists()" type="search" placeholder="ძიება სახელით ან სერვისით..." aria-label="ძიება სახელით ან სერვისით" />
+          <select id="filter-category" onchange="renderSpecialists()" aria-label="კატეგორიის ფილტრი"><option value="all">ყველა კატეგორია</option><option value="plumbing">სანტექნიკა</option><option value="electric">ელექტრიკა</option><option value="painter">მალიარი</option><option value="renovation">რემონტი</option><option value="cleaning">დასუფთავება</option><option value="facade_cleaning">ვიტრაჟების წმენდა</option><option value="cleaning_service">კლინინგ სერვისი</option><option value="window_cleaning">ფანჯრების წმენდა</option><option value="industrial_climbing">სამრეწველო ალპინიზმი</option><option value="tow_truck">ევაკუატორი</option></select>
+          <select id="filter-district" onchange="renderSpecialists()" aria-label="ქალაქის ფილტრი"><option value="all">ყველა ქალაქი / უბანი</option></select>
+          <label class="top-filter"><input id="filter-top" onchange="renderSpecialists()" type="checkbox" /> მხოლოდ TOP</label>
         </div>
       </div>
-    </div>
-  </section>
+      <div id="specialists-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
 
-  <!-- CTA FOR SPECIALISTS -->
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-    <div class="bg-gradient-to-r from-blue-600/45 via-indigo-600/40 to-purple-600/40 backdrop-blur-xl border border-white/15 rounded-3xl p-8 sm:p-12 text-white flex flex-col lg:flex-row items-center justify-between gap-6 shadow-2xl">
-      <div class="max-w-xl text-center lg:text-left">
-        <span class="inline-block text-xs font-bold uppercase tracking-wider bg-white/15 px-3 py-1 rounded-full mb-3">სპეციალისტებისა და კომპანიებისთვის</span>
-        <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">გაქვს სერვისი ან გუნდი? მიიღე მეტი შეკვეთა შენს უბანში</h2>
-        <p class="text-blue-100 text-sm sm:text-base">დაამატე პროფილი და გაააქტიურე TOP პაკეტი, რომ შენი განცხადება გამოჩნდეს კატალოგში.</p>
+    <section id="how-it-works" class="site-container how-section">
+      <div class="how-panel"><div class="how-title"><span>მარტივი პროცესი</span><h2>როგორ მუშაობს serviso.ge?</h2><p>იპოვე სასურველი სპეციალისტი სამი მარტივი ნაბიჯით</p></div>
+        <div class="how-grid"><div><b>01</b><h3>აირჩიე სერვისი და უბანი</h3><p>გაფილტრე კატალოგი შენი ლოკაციის მიხედვით ან შეავსე განაცხადი.</p></div><div><b>02</b><h3>შეადარე სპეციალისტები</h3><p>ნახე პროფილები, აღწერები და მითითებული საორიენტაციო ფასები.</p></div><div><b>03</b><h3>დაუკავშირდი პირდაპირ</h3><p>შეუთანხმდი პროფესიონალს მომსახურების დეტალებზე.</p></div></div>
       </div>
-      <div class="flex flex-col sm:flex-row gap-3 shrink-0">
-        <button type="button" onclick="openAddSpecialistModal()" class="bg-white text-blue-800 hover:bg-blue-50 font-bold px-6 py-3.5 rounded-xl text-sm shadow transition">
-          + პროფილის დამატება
-        </button>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- FOOTER -->
-  <footer class="bg-slate-950/60 backdrop-blur-xl text-slate-400 py-10 border-t border-white/10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
-      <div class="flex items-center gap-2">
-        <div class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold">S</div>
-        <span class="font-bold text-white">serviso.ge</span>
-        <span class="text-slate-500">— ლოკალური სერვისების პლატფორმა</span>
-      </div>
-      <div class="flex flex-wrap items-center gap-6">
-        <button type="button" onclick="openRequestModal()" class="hover:text-white transition">მოთხოვნის გაგზავნა</button>
-        <button type="button" onclick="openSupportModal()" class="text-blue-400 hover:text-blue-300 font-medium transition">🎧 დახმარების ცენტრი</button>
-        <button type="button" onclick="openAddSpecialistModal()" class="hover:text-white transition">რეგისტრაცია</button>
-        <button id="footer-admin-btn" type="button" onclick="openAdminGate()" class="hidden text-slate-300 hover:text-white font-medium transition">ადმინ პანელი</button>
-      </div>
-    </div>
-  </footer>
+    <section class="site-container provider-cta"><div><span>სპეციალისტებისთვის</span><h2>გაქვს სერვისი ან გუნდი?</h2><p>დაამატე შენი პროფილი და მიიღე მეტი შეკვეთის შესაძლებლობა.</p></div><button type="button" onclick="openAddSpecialistModal()">+ პროფილის დამატება →</button></section>
+  </main>
+
+  <footer class="site-footer"><div class="site-container footer-inner"><div><strong>სერვისო<span>.ge</span></strong><p>ადგილობრივი მომსახურება ერთ სივრცეში</p></div><div class="footer-links"><a href="#catalog">სპეციალისტები</a><a href="#categories">კატეგორიები</a><button type="button" onclick="openRequestModal()">მოთხოვნის გაგზავნა</button><button type="button" onclick="openSupportModal()">დახმარების ცენტრი</button><button id="footer-admin-btn" type="button" onclick="openAdminGate()" class="hidden">ადმინ პანელი</button></div></div></footer>
 
   <!-- MODAL 1: SPECIALIST PROFILE -->
   <div id="profile-modal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
@@ -536,7 +373,7 @@
   <!-- FLOATING CIRCULAR SUPPORT BUTTON -->
   <button id="floating-support-btn" type="button" onclick="openSupportModal()" title="დახმარების ცენტრი / Support" aria-label="დახმარების ცენტრი / Support"
     class="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full bg-blue-600 hover:bg-blue-500 active:scale-95 text-white shadow-2xl border-2 border-blue-300/40 flex items-center justify-center text-2xl transition cursor-pointer">
-    🎧
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-3a9 9 0 0 1 18 0v3"/><path d="M3 13h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5ZM21 13h-3a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-5Z"/></svg>
   </button>
 
   <!-- TOAST -->
@@ -588,6 +425,7 @@
 
     const CATEGORY_LABELS = {
       plumbing: 'სანტექნიკა და გათბობა',
+      painter: 'მალიარი',
       electric: 'ელექტრიკა',
       renovation: 'რემონტი და ხელოსნები',
       cleaning: 'დასუფთავება',
@@ -600,6 +438,7 @@
 
     const CATEGORY_COLORS = {
       plumbing: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+      painter: 'bg-violet-500/15 text-violet-300 border-violet-500/30',
       electric: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
       renovation: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
       cleaning: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
@@ -2008,5 +1847,28 @@
     pullEventsFromRemoteSync(false);
     setInterval(() => pullEventsFromRemoteSync(false), 5000);
   </script>
+
+<script>
+function toggleMobileNav(force) {
+  const nav = document.getElementById('mobile-nav');
+  const btn = document.getElementById('menu-toggle');
+  const opening = (typeof force === 'boolean') ? force : nav.hasAttribute('hidden');
+  if (opening) nav.removeAttribute('hidden'); else nav.setAttribute('hidden', '');
+  btn.setAttribute('aria-expanded', String(opening));
+}
+function updateCatalogTabs() {
+  const sel = document.getElementById('filter-category');
+  if (!sel) return;
+  document.querySelectorAll('[data-filter-tab]').forEach(btn => {
+    const active = btn.dataset.filterTab === sel.value;
+    btn.classList.toggle('selected', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+}
+const originalRenderSpecialists = renderSpecialists;
+renderSpecialists = function (...args) { const result = originalRenderSpecialists(...args); updateCatalogTabs(); return result; };
+updateCatalogTabs();
+</script>
+
 </body>
 </html>
