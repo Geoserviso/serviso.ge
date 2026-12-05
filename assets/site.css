@@ -137,3 +137,69 @@ main::after{content:"";position:absolute;z-index:-1;pointer-events:none;left:-34
 @media (max-width:850px){.hero-house{width:65vw;right:-120px}.feature-section{grid-template-columns:1fr}.feature-lead{min-height:290px}.feature-photo{width:68%}}
 @media (max-width:570px){.more-services-heading{margin-top:24px;display:block}.more-services-heading h3{font-size:14px}.more-services-caption{display:none}.more-services-grid{gap:8px}.service-mini-tile{padding:10px 9px;gap:8px;border-radius:12px}.service-mini-icon{width:33px;height:33px;border-radius:9px}.service-mini-icon svg{width:19px;height:19px}.service-mini-tile strong{font-size:10px}.service-mini-tile small{font-size:9px}.service-mini-arrow{font-size:14px}.catalog-section{padding-top:39px}.feature-section{padding-top:28px;gap:12px}.feature-lead{min-height:290px}.feature-lead-content{padding:25px}.feature-lead p{max-width:270px}.feature-benefit{padding:15px}.how-section{padding-top:38px}.hero-accent-arc{opacity:.22}.hero-house{width:90vw;right:-110px;opacity:.24}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* v3: brand-free header, coherent navigation and iconography */
+.brand,.brand-icon{display:none!important}
+.desktop-nav{margin-left:0;gap:8px}
+.nav-link{display:inline-flex;align-items:center;gap:7px}
+.nav-link svg{width:16px;height:16px;flex:0 0 16px;color:#a5cae8;stroke-width:1.85}
+.nav-link.nav-active svg,.nav-link:hover svg{color:#39d0ff}
+.header-inner{gap:16px}
+.top-primary .registration-icon{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;margin-right:4px}
+.registration-icon svg{width:15px;height:15px;stroke-width:2}
+.trust-item{gap:14px}
+.trust-icon{width:47px;height:47px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#102b44,#0a1d33);border:1px solid rgba(71,177,235,.24);box-shadow:inset 0 1px rgba(255,255,255,.04),0 7px 17px #0004;line-height:1;text-shadow:none}
+.trust-icon svg{width:25px;height:25px;filter:drop-shadow(0 0 8px #24b9ff66)}
+.trust-icon-cyan{color:#46d9fa;background:linear-gradient(145deg,#073a50,#0b213c);border-color:#11b5d649}
+.trust-icon-purple{color:#ad9aff;background:linear-gradient(145deg,#292450,#101b3d);border-color:#8a75e65e}
+.trust-icon-purple svg{filter:drop-shadow(0 0 6px #a678ff88)}
+.trust-icon-amber{color:#ffcf69;background:linear-gradient(145deg,#483118,#1d2332);border-color:#deaa4e50}
+.trust-icon-amber svg{filter:drop-shadow(0 0 7px #ffad3550)}
+.trust-icon-blue{color:#5aafff;background:linear-gradient(145deg,#133759,#0b203c);border-color:#3294ff58}
+.trust-item strong{font-size:13px;line-height:1.42;letter-spacing:0}
+.trust-item small{font-size:10.5px;line-height:1.5}
+/* The original category photographs contain baked-in, imperfect Georgian lettering.
+   Mask their bottom half and render actual accessible HTML copy on top. */
+.visual-category-card{position:relative;isolation:isolate;text-align:left;display:block;background:radial-gradient(ellipse at 83% 23%,#163b54 0%,#07192a 65%,#071323 100%)}
+.visual-category-card:before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(115deg,#071a2e,#123450 65%,#081528)}
+.visual-category-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;z-index:-1;-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 34%,transparent 51%);mask-image:linear-gradient(to bottom,#000 0%,#000 34%,transparent 51%)}
+.visual-category-card:after{content:"";position:absolute;inset:40% 0 0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,transparent,#0615286e 27%,#061427 100%)}
+.category-live-icon{position:absolute;top:12px;left:16px;width:48px;height:48px;display:flex;justify-content:center;align-items:center;background:linear-gradient(155deg,#114a77,#08233d);border:1px solid #2688bc;border-radius:12px;color:#62ccff;box-shadow:inset 0 0 13px #0a9be22a,0 3px 12px #0007}
+.category-live-icon svg{width:24px;height:24px;stroke-width:2}
+.category-electric .category-live-icon{color:#ffcb60;background:linear-gradient(150deg,#3c2c1b,#142237);border-color:#94602b}
+.category-cleaning .category-live-icon{color:#64f2d8;background:linear-gradient(150deg,#12433f,#0b2434);border-color:#33887f}
+.category-renovation .category-live-icon{color:#a5b8ff;background:linear-gradient(150deg,#273a64,#101d37);border-color:#6275b9}
+.category-live-copy{display:flex;flex-direction:column;position:absolute;bottom:15px;left:18px;right:54px;gap:5px;max-width:calc(100% - 73px)}
+.category-live-copy strong{display:block;font-size:14px;line-height:1.4;color:white;font-weight:900;text-shadow:0 2px 8px #000a}
+.category-live-copy small{font-size:10.25px;color:#bfd2e5;font-weight:600;line-height:1.3;text-shadow:0 2px 8px #0009}
+.category-live-arrow{position:absolute;right:15px;bottom:16px;width:33px;height:33px;border-radius:50%;display:grid;place-items:center;background:#072744;border:1px solid #2087cc;color:#49cbff;font-size:20px;box-shadow:0 0 13px #149dff3b}
+.visual-category-card:hover .category-live-arrow{background:#1365aa;color:#fff}
+@media(max-width:1190px){.desktop-nav{display:none}}
+@media(max-width:850px){.trust-item{gap:10px}}
+@media(max-width:570px){
+ .header-actions{width:100%;justify-content:flex-end}
+ .mobile-menu-toggle{order:-1;margin-right:auto}
+ .top-primary .registration-icon{display:none}
+ .trust-icon{width:38px;height:38px;flex:0 0 38px;border-radius:11px}
+ .trust-icon svg{width:21px;height:21px}
+ .trust-item{align-items:flex-start;gap:7px}
+ .trust-item strong{font-size:10px;line-height:1.35}
+ .trust-item small{font-size:9px;line-height:1.4}
+ .category-live-icon{top:8px;left:10px;width:34px;height:34px;border-radius:9px}
+ .category-live-icon svg{width:19px;height:19px}
+ .category-live-copy{left:10px;bottom:10px;right:24px;gap:2px;max-width:calc(100% - 27px)}
+ .category-live-copy strong{font-size:10px;line-height:1.16}
+ .category-live-copy small{font-size:8px;line-height:1.1;display:none}
+ .category-live-arrow{width:22px;height:22px;right:6px;bottom:6px;font-size:14px}
+ .visual-category-card{aspect-ratio:1.65}
+}
+
+/* v4 — New photo assets of the property, tools and illuminated serviso.ge monolith.
+   No PC towers at either hero or supporting-section background. */
+.hero{background:radial-gradient(ellipse 64% 106% at 76% 8%,rgba(1,80,157,.35),transparent 70%),linear-gradient(90deg,#031122,#051528 59%,#031a32 100%)}
+.hero-house{opacity:1!important;filter:saturate(1.12) contrast(1.07);width:min(44vw,782px);height:383px;right:0;top:0;background-position:center center;background-size:cover;mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.85) 8%,#000 17%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.85) 8%,#000 17%)}
+.feature-photo{background-image:url('feature-tools.webp');background-position:center center;background-size:cover;filter:saturate(1.07);opacity:.88}
+.hero h1 span{background:linear-gradient(90deg,#3480ff,#28ccf8);-webkit-background-clip:text;background-clip:text}
+@media(max-width:1190px){.hero-house{right:-35px;width:49vw}}
+@media(max-width:850px){.hero-house{opacity:.46!important;right:-110px;width:79vw;mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.42) 24%,#000 90%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.42) 24%,#000 90%)}}
+@media(max-width:570px){.hero-house{right:-145px;width:120vw;opacity:.19!important;background-position:65% center}.feature-photo{opacity:.42}}
