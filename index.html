@@ -51,14 +51,14 @@
         <p class="hero-subtitle">სანტექნიკა, ელექტროსამუშაოები, რემონტი, დასუფთავება, ევაკუატორი<br class="wide-only"> და სხვა მრავალი სერვისი — იპოვე სასურველი სპეციალისტი მარტივად.</p>
         <form id="search" class="hero-search" onsubmit="event.preventDefault();applyHeroSearch()">
           <label class="search-field" aria-label="აირჩიე სერვისი"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-            <select id="hero-category" aria-label="სერვისის კატეგორია"><option value="all">ყველა სერვისი</option><option value="plumbing">სანტექნიკა და გათბობა</option><option value="electric">ელექტრიკა</option><option value="painter">მღებავი</option><option value="renovation">რემონტი და ხელოსნები</option><option value="cleaning">დასუფთავება</option><option value="facade_cleaning">ვიტრაჟების გაწმენდა</option><option value="cleaning_service">კომპლექსური დასუფთავება</option><option value="window_cleaning">ფანჯრების წმენდა</option><option value="industrial_climbing">სამრეწველო ალპინიზმი</option><option value="tow_truck">ევაკუატორი</option></select>
+            <select id="hero-category" aria-label="სერვისის კატეგორია"><option value="all">ყველა სერვისი</option><option value="plumbing">სანტექნიკი</option><option value="painter">მალიარი</option><option value="electric">ელექტრიკა</option><option value="renovation">რემონტი და ხელოსნები</option><option value="cleaning">დასუფთავება</option><option value="facade_cleaning">ვიტრაჟების გაწმენდა</option><option value="cleaning_service">კომპლექსური დასუფთავება</option><option value="window_cleaning">ფანჯრების წმენდა</option><option value="industrial_climbing">სამრეწველო ალპინიზმი</option><option value="tow_truck">ევაკუატორი</option></select>
           </label>
           <label class="search-field" aria-label="აირჩიე ქალაქი ან უბანი"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
             <select id="hero-district" aria-label="ქალაქი ან უბანი"><option value="all">ყველა ქალაქი და უბანი</option></select>
           </label>
           <button class="hero-search-btn" type="submit"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg> მოძებნე</button>
         </form>
-        <div class="popular-chips"><span>ხშირად ეძებენ:</span><button type="button" onclick="selectCategory('plumbing')">სანტექნიკა</button><button type="button" onclick="selectCategory('electric')">ელექტრიკა</button><button type="button" onclick="selectCategory('cleaning')">დასუფთავება</button><button type="button" onclick="selectCategory('renovation')">რემონტი</button><button type="button" onclick="selectCategory('tow_truck')">ევაკუატორი</button></div>
+        <div class="popular-chips"><span>ხშირად ეძებენ:</span><button type="button" onclick="selectCategory('plumbing')">სანტექნიკი</button><button type="button" onclick="selectCategory('electric')">ელექტრიკა</button><button type="button" onclick="selectCategory('cleaning')">დასუფთავება</button><button type="button" onclick="selectCategory('renovation')">რემონტი</button><button type="button" onclick="selectCategory('tow_truck')">ევაკუატორი</button></div>
       </div>
     </section>
 
@@ -74,9 +74,9 @@
     <section id="categories" class="site-container categories-section">
       <div class="section-heading"><h2>პოპულარული კატეგორიები</h2><button type="button" onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})">ყველა კატეგორია <span aria-hidden="true">→</span></button></div>
       <div class="category-grid">
-        <button type="button" class="visual-category-card category-plumbing" onclick="selectCategory('plumbing')" aria-label="სანტექნიკა და გათბობა"><img src="assets/category-plumbing.webp" alt="" loading="lazy" />
+        <button type="button" class="visual-category-card category-plumbing" onclick="selectCategory('plumbing')" aria-label="სანტექნიკი"><img src="assets/category-plumbing.webp" alt="" loading="lazy" />
           <span class="category-live-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a7.6 7.6 0 0 0 7.6-7.6C19.6 10.2 12 2 12 2S4.4 10.2 4.4 14.4A7.6 7.6 0 0 0 12 22Z"/><path d="M8.5 16a3.5 3.5 0 0 0 3.5 3.5"/></svg></span>
-          <span class="category-live-copy"><strong>სანტექნიკა და გათბობა</strong><small>სანტექნიკის შეკეთება და გათბობის სისტემები</small></span>
+          <span class="category-live-copy"><strong>სანტექნიკი</strong><small>სანტექნიკის შეკეთება და გათბობის სისტემები</small></span>
           <span class="category-live-arrow" aria-hidden="true">→</span>
         </button>
         <button type="button" class="visual-category-card category-electric" onclick="selectCategory('electric')" aria-label="ელექტრიკა"><img src="assets/category-electric.webp" alt="" loading="lazy" />
@@ -101,7 +101,7 @@
         <span class="more-services-caption">აირჩიე შენთვის საჭირო მომსახურება</span>
       </div>
       <div class="more-services-grid">
-        <button type="button" class="service-mini-tile" onclick="selectCategory('painter')"><span class="service-mini-icon mini-violet"><svg viewBox="0 0 24 24"><path d="M7 3h10a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM12 11v4m0 0h4m-4 0v6"/></svg></span><span><strong>მღებავი</strong><small>კედლებისა და ჭერის შეღებვა</small></span><span class="service-mini-arrow">↗</span></button>
+        <button type="button" class="service-mini-tile" onclick="selectCategory('painter')"><span class="service-mini-icon mini-violet"><svg viewBox="0 0 24 24"><path d="M7 3h10a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM12 11v4m0 0h4m-4 0v6"/></svg></span><span><strong>მალიარი</strong><small>კედლებისა და ჭერის შეღებვა</small></span><span class="service-mini-arrow">↗</span></button>
         <button type="button" class="service-mini-tile" onclick="selectCategory('facade_cleaning')"><span class="service-mini-icon mini-blue"><svg viewBox="0 0 24 24"><path d="M5 21V3h14v18M9 7h2m2 0h2M9 11h2m2 0h2M9 15h2m2 0h2M3 21h18"/></svg></span><span><strong>ვიტრაჟების გაწმენდა</strong><small>ფასადებისა და მინების გაწმენდა</small></span><span class="service-mini-arrow">↗</span></button>
         <button type="button" class="service-mini-tile" onclick="selectCategory('cleaning_service')"><span class="service-mini-icon mini-cyan"><svg viewBox="0 0 24 24"><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3ZM19 17l.7 2.3L22 20l-2.3.7L19 23l-.7-2.3L16 20l2.3-.7L19 17Z"/></svg></span><span><strong>კომპლექსური დასუფთავება</strong><small>პროფესიონალური დასუფთავება</small></span><span class="service-mini-arrow">↗</span></button>
         <button type="button" class="service-mini-tile" onclick="selectCategory('window_cleaning')"><span class="service-mini-icon mini-teal"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18M3 12h18m-2-6-3 3"/></svg></span><span><strong>ფანჯრების წმენდა</strong><small>მინის ზედაპირების გაწმენდა და მოვლა</small></span><span class="service-mini-arrow">↗</span></button>
@@ -111,12 +111,12 @@
     </section>
 
     <section id="catalog" class="site-container catalog-section">
-      <div class="catalog-heading"><h2>სპეციალისტების განცხადებები</h2><div class="catalog-tabs" aria-label="კატეგორიები"><button type="button" onclick="selectCategory('all')" class="catalog-tab selected" data-filter-tab="all">ყველა</button><button type="button" onclick="selectCategory('plumbing')" class="catalog-tab" data-filter-tab="plumbing">სანტექნიკა</button><button type="button" onclick="selectCategory('electric')" class="catalog-tab" data-filter-tab="electric">ელექტრიკა</button><button type="button" onclick="selectCategory('renovation')" class="catalog-tab" data-filter-tab="renovation">რემონტი</button><button type="button" onclick="selectCategory('cleaning')" class="catalog-tab" data-filter-tab="cleaning">დასუფთავება</button></div></div>
+      <div class="catalog-heading"><h2>სპეციალისტების განცხადებები</h2><div class="catalog-tabs" aria-label="კატეგორიები"><button type="button" onclick="selectCategory('all')" class="catalog-tab selected" data-filter-tab="all">ყველა</button><button type="button" onclick="selectCategory('plumbing')" class="catalog-tab" data-filter-tab="plumbing">სანტექნიკი</button><button type="button" onclick="selectCategory('electric')" class="catalog-tab" data-filter-tab="electric">ელექტრიკა</button><button type="button" onclick="selectCategory('renovation')" class="catalog-tab" data-filter-tab="renovation">რემონტი</button><button type="button" onclick="selectCategory('cleaning')" class="catalog-tab" data-filter-tab="cleaning">დასუფთავება</button></div></div>
       <div class="catalog-filter-panel">
         <div><h3>სპეციალისტების კატალოგი</h3><p id="results-count">ნაპოვნია 0 აქტიური სპეციალისტი</p></div>
         <div class="catalog-controls">
           <input id="filter-search" oninput="renderSpecialists()" type="search" placeholder="მოძებნე სახელით ან მომსახურებით..." aria-label="ძიება სახელით ან სერვისით" />
-          <select id="filter-category" onchange="renderSpecialists()" aria-label="კატეგორიის ფილტრი"><option value="all">ყველა კატეგორია</option><option value="plumbing">სანტექნიკა</option><option value="electric">ელექტრიკა</option><option value="painter">მღებავი</option><option value="renovation">რემონტი</option><option value="cleaning">დასუფთავება</option><option value="facade_cleaning">ვიტრაჟების გაწმენდა</option><option value="cleaning_service">კომპლექსური დასუფთავება</option><option value="window_cleaning">ფანჯრების წმენდა</option><option value="industrial_climbing">სამრეწველო ალპინიზმი</option><option value="tow_truck">ევაკუატორი</option></select>
+          <select id="filter-category" onchange="renderSpecialists()" aria-label="კატეგორიის ფილტრი"><option value="all">ყველა კატეგორია</option><option value="plumbing">სანტექნიკი</option><option value="painter">მალიარი</option><option value="electric">ელექტრიკა</option><option value="renovation">რემონტი</option><option value="cleaning">დასუფთავება</option><option value="facade_cleaning">ვიტრაჟების გაწმენდა</option><option value="cleaning_service">კომპლექსური დასუფთავება</option><option value="window_cleaning">ფანჯრების წმენდა</option><option value="industrial_climbing">სამრეწველო ალპინიზმი</option><option value="tow_truck">ევაკუატორი</option></select>
           <select id="filter-district" onchange="renderSpecialists()" aria-label="ქალაქის ფილტრი"><option value="all">ყველა ქალაქი და უბანი</option></select>
           <label class="top-filter"><input id="filter-top" onchange="renderSpecialists()" type="checkbox" /> მხოლოდ TOP</label>
         </div>
@@ -177,9 +177,9 @@
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1">სერვისის კატეგორია *</label>
           <select id="req-category" required class="w-full h-11 px-3 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-blue-500">
-            <option value="სანტექნიკა და გათბობა">სანტექნიკა და გათბობა</option>
-            <option value="ელექტრიკა">ელექტრიკი</option>
-            <option value="painter">მალიარი</option>
+            <option value="სანტექნიკი">სანტექნიკი</option>
+            <option value="მალიარი">მალიარი</option>
+            <option value="ელექტრიკა">ელექტრიკა</option>
             <option value="რემონტი და ხელოსნები">რემონტი და ხელოსნები</option>
             <option value="დასუფთავება">დასუფთავება</option>
             <option value="ვიტრაჟების გაწმენდა">ვიტრაჟების გაწმენდა</option>
@@ -271,9 +271,9 @@
               <div class="specialist-input-wrap specialist-select-wrap">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
                 <select id="sp-category" required>
-                  <option value="plumbing">სანტექნიკა და გათბობა</option>
-                  <option value="electric">ელექტრიკი</option>
+                  <option value="plumbing">სანტექნიკი</option>
                   <option value="painter">მალიარი</option>
+                  <option value="electric">ელექტრიკა</option>
                   <option value="renovation">რემონტი და ხელოსნები</option>
                   <option value="cleaning">დასუფთავება</option>
                   <option value="facade_cleaning">ვიტრაჟების გაწმენდა</option>
@@ -500,7 +500,7 @@
     ];
 
     const CATEGORY_LABELS = {
-      plumbing: 'სანტექნიკა და გათბობა',
+      plumbing: 'სანტექნიკი',
       painter: 'მალიარი',
       electric: 'ელექტრიკა',
       renovation: 'რემონტი და ხელოსნები',
