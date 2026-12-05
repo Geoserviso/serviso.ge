@@ -108,6 +108,11 @@
             <option value="electric">ელექტრიკა</option>
             <option value="renovation">რემონტი და ხელოსნები</option>
             <option value="cleaning">დასუფთავება</option>
+            <option value="facade_cleaning">ვიტრაჟების წმენდა</option>
+            <option value="cleaning_service">კლინინგ სერვისი</option>
+            <option value="window_cleaning">ფანჯრების წმენდა</option>
+            <option value="industrial_climbing">სამრეწველო ალპინიზმი</option>
+            <option value="tow_truck">ევაკუატორი</option>
           </select>
         </div>
         <div class="sm:col-span-4">
@@ -137,6 +142,10 @@
             <option value="მთაწმინდა">მთაწმინდა</option>
             <option value="ბათუმი">ბათუმი</option>
             <option value="ქუთაისი">ქუთაისი</option>
+            <option value="თემქა">თემქა</option>
+            <option value="სარაჯიშვილი">სარაჯიშვილი</option>
+            <option value="ავჭალა">ავჭალა</option>
+            <option value="სოლოლაკი">სოლოლაკი</option>
           </select>
         </div>
         <div class="sm:col-span-3">
@@ -206,6 +215,11 @@
           <option value="electric">ელექტრიკა</option>
           <option value="renovation">რემონტი</option>
           <option value="cleaning">დასუფთავება</option>
+          <option value="facade_cleaning">ვიტრაჟების წმენდა</option>
+          <option value="cleaning_service">კლინინგ სერვისი</option>
+          <option value="window_cleaning">ფანჯრების წმენდა</option>
+          <option value="industrial_climbing">სამრეწველო ალპინიზმი</option>
+          <option value="tow_truck">ევაკუატორი</option>
         </select>
 
         <select id="filter-district" onchange="renderSpecialists()" class="h-10 px-3 rounded-xl glass-input text-sm text-white outline-none transition">
@@ -234,6 +248,10 @@
           <option value="მთაწმინდა">მთაწმინდა</option>
           <option value="ბათუმი">ბათუმი</option>
           <option value="ქუთაისი">ქუთაისი</option>
+          <option value="თემქა">თემქა</option>
+          <option value="სარაჯიშვილი">სარაჯიშვილი</option>
+          <option value="ავჭალა">ავჭალა</option>
+          <option value="სოლოლაკი">სოლოლაკი</option>
         </select>
 
         <label class="inline-flex items-center gap-2 text-xs font-medium text-amber-300 bg-amber-500/10 border border-amber-500/30 px-3 h-10 rounded-xl cursor-pointer">
@@ -336,6 +354,11 @@
             <option value="ელექტრიკა">ელექტრიკა</option>
             <option value="რემონტი და ხელოსნები">რემონტი და ხელოსნები</option>
             <option value="დასუფთავება">დასუფთავება</option>
+            <option value="ვიტრაჟების წმენდა">ვიტრაჟების წმენდა</option>
+            <option value="კლინინგ სერვისი">კლინინგ სერვისი</option>
+            <option value="ფანჯრების წმენდა">ფანჯრების წმენდა</option>
+            <option value="სამრეწველო ალპინიზმი">სამრეწველო ალპინიზმი</option>
+            <option value="ევაკუატორი">ევაკუატორი</option>
           </select>
         </div>
 
@@ -367,6 +390,10 @@
               <option value="მთაწმინდა">მთაწმინდა</option>
               <option value="ბათუმი">ბათუმი</option>
               <option value="ქუთაისი">ქუთაისი</option>
+              <option value="თემქა">თემქა</option>
+              <option value="სარაჯიშვილი">სარაჯიშვილი</option>
+              <option value="ავჭალა">ავჭალა</option>
+              <option value="სოლოლაკი">სოლოლაკი</option>
             </select>
           </div>
           <div>
@@ -433,6 +460,11 @@
               <option value="electric">ელექტრიკა</option>
               <option value="renovation">რემონტი და ხელოსნები</option>
               <option value="cleaning">დასუფთავება</option>
+              <option value="facade_cleaning">ვიტრაჟების წმენდა</option>
+              <option value="cleaning_service">კლინინგ სერვისი</option>
+              <option value="window_cleaning">ფანჯრების წმენდა</option>
+              <option value="industrial_climbing">სამრეწველო ალპინიზმი</option>
+              <option value="tow_truck">ევაკუატორი</option>
             </select>
           </div>
           <div>
@@ -462,6 +494,10 @@
               <option value="მთაწმინდა">მთაწმინდა</option>
               <option value="ბათუმი">ბათუმი</option>
               <option value="ქუთაისი">ქუთაისი</option>
+              <option value="თემქა">თემქა</option>
+              <option value="სარაჯიშვილი">სარაჯიშვილი</option>
+              <option value="ავჭალა">ავჭალა</option>
+              <option value="სოლოლაკი">სოლოლაკი</option>
             </select>
           </div>
         </div>
@@ -605,21 +641,32 @@
       'მუხიანი', 'დიღომი', 'დიდ-დიღომი', 'პლეხანოვი', 'ნახალოვკა', 'სანზონა',
       'ისანი', 'სამგორი', 'ვარკეთილი', 'ავლაბარი', 'აფრიკა', 'ორთაჭალა',
       'ფონიჭალა', 'სართიჭალა', 'რუსთავი', 'გარდაბანი', 'ვაკე', 'საბურთალო',
-      'გლდანი', 'ნაძალადევი', 'დიდუბე', 'მთაწმინდა', 'ბათუმი', 'ქუთაისი'
+      'გლდანი', 'ნაძალადევი', 'დიდუბე', 'მთაწმინდა', 'ბათუმი', 'ქუთაისი',
+      'თემქა', 'სარაჯიშვილი', 'ავჭალა', 'სოლოლაკი'
     ];
 
     const CATEGORY_LABELS = {
       plumbing: 'სანტექნიკა და გათბობა',
       electric: 'ელექტრიკა',
       renovation: 'რემონტი და ხელოსნები',
-      cleaning: 'დასუფთავება'
+      cleaning: 'დასუფთავება',
+      facade_cleaning: 'ვიტრაჟების წმენდა',
+      cleaning_service: 'კლინინგ სერვისი',
+      window_cleaning: 'ფანჯრების წმენდა',
+      industrial_climbing: 'სამრეწველო ალპინიზმი',
+      tow_truck: 'ევაკუატორი'
     };
 
     const CATEGORY_COLORS = {
       plumbing: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
       electric: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
       renovation: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
-      cleaning: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+      cleaning: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+      facade_cleaning: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
+      cleaning_service: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+      window_cleaning: 'bg-teal-500/15 text-teal-300 border-teal-500/30',
+      industrial_climbing: 'bg-orange-500/15 text-orange-300 border-orange-500/30',
+      tow_truck: 'bg-rose-500/15 text-rose-300 border-rose-500/30'
     };
 
     const DEFAULT_PRICING = {
