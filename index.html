@@ -1,4 +1,4 @@
-html_content = """<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ka">
 <head>
   <meta charset="UTF-8" />
@@ -57,12 +57,9 @@ html_content = """<!DOCTYPE html>
   <!-- HEADER -->
   <header class="sticky top-0 z-40 bg-slate-950/65 backdrop-blur-xl border-b border-white/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <a href="#" onclick="resetFilters(); return false;" class="flex items-center gap-2">
-        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">S</div>
-        <span class="text-xl font-extrabold tracking-tight text-white">serviso<span class="text-blue-500">.ge</span></span>
-      </a>
 
-      <nav class="hidden md:flex items-center gap-6 ml-8 text-sm font-medium text-slate-300">
+
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
         <a href="#catalog" class="hover:text-blue-400 transition">სპეციალისტები</a>
         <a href="#categories" class="hover:text-blue-400 transition">კატეგორიები</a>
         <a href="#how-it-works" class="hover:text-blue-400 transition">როგორ მუშაობს</a>
@@ -97,7 +94,7 @@ html_content = """<!DOCTYPE html>
         იპოვე სანდო ხელოსანი ან დასუფთავების სერვისი სწრაფად
       </h1>
       <p class="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto mb-8">
-        სანტექნიკი, ელექტრიკი, რემონტი, მალიარი, დალაგება, ევაკუატორი, სრული მაშტაბური სერვისი  — შეარჩიე სპეციალისტი უბნისა და საჭიროების მიხედვით ან დატოვე მოთხოვნა.
+        სანტექნიკი, ელექტრიკი, რემონტი, მალიარი, დალაგება, ევაკუატორი, სრული მაშტაბური სერვისი — შეარჩიე სპეციალისტი უბნისა და საჭიროების მიხედვით ან დატოვე მოთხოვნა.
       </p>
 
       <!-- SEARCH BAR -->
@@ -1806,9 +1803,3 @@ html_content = """<!DOCTYPE html>
   </script>
 </body>
 </html>
-"""
-
-with open("index.html", "w", encoding="utf-8") as f:
-    f.write(html_content.strip() + "\n")
-
-print("Updated index.html successfully.")
