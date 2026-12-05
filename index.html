@@ -103,7 +103,7 @@
           <select id="hero-category" class="w-full h-12 px-3.5 rounded-xl glass-input text-sm font-medium text-white outline-none transition">
             <option value="all">ყველა სერვისი</option>
             <option value="plumbing">სანტექნიკა და გათბობა</option>
-            <option value="electric">ელექტრიკი</option>
+            <option value="electric">ელექტრიკა</option>
             <option value="painter">მალიარი</option>
             <option value="renovation">რემონტი და ხელოსნები</option>
             <option value="cleaning">დასუფთავება</option>
@@ -497,8 +497,34 @@
         </div>
       </div>
 
+      <!-- ACTIVE LIVE CHAT VIEW (SHOWN AFTER SUBMITTING OR REOPENING TICKET) -->
+      <div id="support-live-chat-box" class="hidden mb-5 rounded-2xl bg-slate-950/95 border border-blue-500/35 overflow-hidden">
+        <div class="px-4 py-3 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span id="sup-chat-title" class="text-xs font-extrabold text-white">Live Chat</span>
+              <span id="sup-chat-ticket-id" class="font-mono text-[11px] text-blue-300"></span>
+            </div>
+            <p id="sup-chat-subtitle" class="text-[11px] text-slate-400 mt-0.5">პირდაპირი მიმოწერა ადმინისტრაციასთან</p>
+          </div>
+          <button type="button" onclick="resetSupportToNewForm()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200">
+            + ახალი მიმართვა
+          </button>
+        </div>
+
+        <div id="sup-chat-messages" class="p-4 space-y-2.5 max-h-64 overflow-y-auto text-xs"></div>
+
+        <form onsubmit="sendSupportChatMessage(event, 'sender')" class="p-3 bg-slate-900/90 border-t border-slate-800 flex items-center gap-2">
+          <input id="sup-chat-input" type="text" required placeholder="დაწერეთ შეტყობინება..." class="flex-1 h-10 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 outline-none focus:border-blue-500" />
+          <button type="submit" class="h-10 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shrink-0">
+            გაგზავნა
+          </button>
+        </form>
+      </div>
+
       <!-- DIRECT SUPPORT FORM -->
-      <form onsubmit="submitSupportTicket(event)" class="space-y-4">
+      <form id="support-ticket-form" onsubmit="submitSupportTicket(event)" class="space-y-4">
         <span class="block text-xs font-bold uppercase tracking-wider text-blue-400">პირდაპირი მიმართვა ადმინისტრაციასთან</span>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -526,64 +552,12 @@
           <textarea id="sup-message" required rows="3" placeholder="აღწერეთ პრობლემა ან კითხვა დეტალურად..." class="w-full p-3 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 outline-none focus:border-blue-500"></textarea>
         </div>
 
-        <button type="submit" class="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-sm transition shadow">
-          შეტყობინების გაგზავნა დახმარების ცენტრში
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- FLOATING CIRCULAR SUPPORT BUTTON -->
-  <button id="floating-support-btn" type="button" onclick="openSupportModal()" title="დახმარების ცენტრი / Support" aria-label="დახმარების ცენტრი / Support"
-    class="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full bg-blue-600 hover:bg-blue-500 active:scale-95 text-white shadow-2xl border-2 border-blue-300/40 flex items-center justify-center text-2xl transition cursor-pointer">
-    🎧
-  </button>
-
-  <!-- TOAST -->
-  <div id="toast" class="fixed bottom-5 left-5 z-50 hidden bg-slate-800 border border-slate-700 text-white px-5 py-3.5 rounded-2xl shadow-xl text-sm font-medium flex items-center gap-2.5">
-    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-    <span id="toast-message"></span>
-  </div>
-
-  <!-- ADMIN LIVE NOTIFICATION BANNER -->
-  <div id="admin-live-notif" class="fixed top-20 right-5 z-50 hidden max-w-sm w-full bg-slate-900/95 border border-blue-500/40 text-white p-4 rounded-2xl shadow-2xl backdrop-blur-xl animate-fade">
-    <div class="flex items-start justify-between gap-3">
-      <div class="flex items-start gap-2.5">
-        <span id="admin-live-notif-icon" class="text-xl leading-none mt-0.5">🎧</span>
-        <div>
-          <p id="admin-live-notif-title" class="text-xs font-extrabold text-blue-300 uppercase tracking-wider">ახალი მიმართვა</p>
-          <p id="admin-live-notif-body" class="text-xs text-slate-200 mt-1 leading-relaxed"></p>
-        </div>
-      </div>
-      <button type="button" onclick="document.getElementById('admin-live-notif').classList.add('hidden')" class="text-slate-400 hover:text-white text-xs">✕</button>
-    </div>
-  </div>
-
-  <script>
+        <button type="submit" class="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white font-bold roun<script>
     const DISTRICTS = [
-      'გლდანი',
-      'მუხიანი',
-      'თემქა',
-      'სარაჯიშვილი',
-      'სანზონა',
-      'დიდუბე',
-      'დიღომი',
-      'დიდ-დიღომი',
-      'ნახალოვკა',
-      'პლეხანოვი',
-      'ვარკეთილი',
-      'ისანი',
-      'ავლაბარი',
-      'სამგორი',
-      'ვაკე',
-      'საბურთალო',
-      'მთაწმინდა',
-      'სოლოლაკი',
-      'აფრიკა',
-      'გარდაბანი',
-      'რუსთავი',
-      'ქუთაისი',
-      'ბათუმი'
+      'გლდანი', 'მუხიანი', 'თემქა', 'სარაჯიშვილი', 'სანზონა', 'დიდუბე',
+      'დიღომი', 'დიდ-დიღომი', 'ნახალოვკა', 'პლეხანოვი', 'ვარკეთილი', 'ისანი',
+      'ავლაბარი', 'სამგორი', 'ვაკე', 'საბურთალო', 'მთაწმინდა', 'სოლოლაკი',
+      'აფრიკა', 'გარდაბანი', 'რუსთავი', 'ქუთაისი', 'ბათუმი'
     ];
 
     const CATEGORY_LABELS = {
@@ -657,12 +631,22 @@
     let transactions = JSON.parse(localStorage.getItem('serviso_transactions_v3')) || [];
     let pricing = Object.assign({}, DEFAULT_PRICING, JSON.parse(localStorage.getItem('serviso_pricing_v3') || '{}'));
     let adminPin = localStorage.getItem('serviso_admin_pin_v3') || '';
+    let activeSupportTicketId = localStorage.getItem('serviso_active_support_ticket_v5') || '';
+    let adminChatTicketId = '';
 
     let pendingPaymentContext = null;
     let currentAdminTab = 'overview';
 
     function escapeAttr(str) {
       return String(str || '').replace(/&/g, '&amp;').replace(/'/g, '&#39;').replace(/"/g, '&quot;');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function isOwnerModeEnabled() {
@@ -696,15 +680,19 @@
       const params = new URLSearchParams(window.location.search);
       const hash = (window.location.hash || '').toLowerCase();
       if (params.get('admin') === '1' || hash === '#admin' || hash === '#/admin') {
-        setOwnerModeEnabled(true);
+        if (!isOwnerModeEnabled() && !adminPin) {
+          return;
+        }
         openAdminGate();
       }
     }
 
     document.addEventListener('keydown', (e) => {
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
+        if (!isOwnerModeEnabled() && !adminPin) {
+          return;
+        }
         e.preventDefault();
-        setOwnerModeEnabled(true);
         openAdminGate();
       }
     });
@@ -722,6 +710,43 @@
       box.classList.remove('hidden');
     }
 
+    function mergeSupportTicket(incomingTicket) {
+      if (!incomingTicket || !incomingTicket.id) return false;
+      const idx = supportTickets.findIndex(t => t.id === incomingTicket.id);
+      if (idx === -1) {
+        const msgs = Array.isArray(incomingTicket.messages) ? incomingTicket.messages : [];
+        if (msgs.length === 0 && incomingTicket.message) {
+          msgs.push({
+            id: 'msg-' + Date.now(),
+            sender: 'sender',
+            author: incomingTicket.name || 'მომხმარებელი',
+            text: incomingTicket.message,
+            time: incomingTicket.createdAt || new Date().toLocaleTimeString('ka-GE', { hour: '2-digit', minute: '2-digit' })
+          });
+        }
+        supportTickets.unshift(Object.assign({}, incomingTicket, { messages: msgs }));
+        return true;
+      }
+
+      const existing = supportTickets[idx];
+      const existingMsgs = Array.isArray(existing.messages) ? existing.messages : [];
+      const incomingMsgs = Array.isArray(incomingTicket.messages) ? incomingTicket.messages : [];
+      const seenMsgIds = new Set(existingMsgs.map(m => m.id));
+      let addedMsg = false;
+
+      incomingMsgs.forEach(m => {
+        if (m && m.id && !seenMsgIds.has(m.id)) {
+          existingMsgs.push(m);
+          seenMsgIds.add(m.id);
+          addedMsg = true;
+        }
+      });
+
+      existing.messages = existingMsgs;
+      if (incomingTicket.status) existing.status = incomingTicket.status;
+      return addedMsg;
+    }
+
     function ingestRemotePayload(data) {
       if (!data || typeof data !== 'object') return false;
       let changed = false;
@@ -734,13 +759,13 @@
         : (Array.isArray(data.leads) ? data.leads : []);
 
       if (remoteTickets.length > 0) {
-        const existingIds = new Set(supportTickets.map(t => t.id));
         remoteTickets.forEach(t => {
-          if (t && t.id && !existingIds.has(t.id)) {
-            supportTickets.unshift(t);
-            existingIds.add(t.id);
+          const isBrandNew = t && t.id && !supportTickets.some(x => x.id === t.id);
+          if (mergeSupportTicket(t)) {
             changed = true;
-            showAdminLiveNotification('🎧', 'ახალი Support მოთხოვნა (' + t.id + ')', (t.name || '') + ': ' + (t.message || ''));
+            if (isBrandNew) {
+              showAdminLiveNotification('🎧', 'ახალი Support მოთხოვნა (' + t.id + ')', (t.name || '') + ': ' + (t.message || ''));
+            }
           }
         });
       }
@@ -759,6 +784,7 @@
 
       if (changed) {
         saveAllState(false);
+        refreshLiveChatViews();
         if (!document.getElementById('admin-modal').classList.contains('hidden')) {
           renderAdminContent();
         }
@@ -782,7 +808,7 @@
 
     async function pullFromPublicRelay() {
       const ch = getRelayChannelName();
-      const seenKey = 'serviso_seen_relay_ids_v4';
+      const seenKey = 'serviso_seen_relay_ids_v5';
       let seenIds = [];
       try { seenIds = JSON.parse(localStorage.getItem(seenKey) || '[]'); } catch (_e) { seenIds = []; }
       const seenSet = new Set(seenIds);
@@ -809,12 +835,14 @@
           try { parsed = JSON.parse(row.message); } catch (_e) { continue; }
           if (!parsed || !parsed.payload) continue;
 
-          if (parsed.eventType === 'NEW_SUPPORT_TICKET') {
+          if (parsed.eventType === 'NEW_SUPPORT_TICKET' || parsed.eventType === 'SUPPORT_CHAT_UPDATE') {
             const t = parsed.payload;
-            if (t && t.id && !supportTickets.some(x => x.id === t.id)) {
-              supportTickets.unshift(t);
+            const isBrandNew = t && t.id && !supportTickets.some(x => x.id === t.id);
+            if (mergeSupportTicket(t)) {
               anyNew = true;
-              showAdminLiveNotification('🎧', 'ახალი Support მოთხოვნა (' + t.id + ')', (t.name || '') + ': ' + (t.message || ''));
+              if (isBrandNew) {
+                showAdminLiveNotification('🎧', 'ახალი Support მოთხოვნა (' + t.id + ')', (t.name || '') + ': ' + (t.message || ''));
+              }
             }
           } else if (parsed.eventType === 'NEW_CLIENT_REQUEST') {
             const r = parsed.payload;
@@ -826,9 +854,10 @@
           }
         }
 
-        localStorage.setItem(seenKey, JSON.stringify(Array.from(seenSet).slice(-400)));
+        localStorage.setItem(seenKey, JSON.stringify(Array.from(seenSet).slice(-500)));
         if (anyNew) {
           saveAllState(false);
+          refreshLiveChatViews();
           if (!document.getElementById('admin-modal').classList.contains('hidden')) {
             renderAdminContent();
           }
@@ -913,12 +942,15 @@
       syncChannel.onmessage = (event) => {
         const msg = event.data;
         if (!msg || !msg.type) return;
-        if (msg.type === 'NEW_SUPPORT_TICKET' && msg.ticket) {
-          if (!supportTickets.some(t => t.id === msg.ticket.id)) {
-            supportTickets.unshift(msg.ticket);
+        if ((msg.type === 'NEW_SUPPORT_TICKET' || msg.type === 'SUPPORT_CHAT_UPDATE') && msg.ticket) {
+          const isBrandNew = !supportTickets.some(t => t.id === msg.ticket.id);
+          if (mergeSupportTicket(msg.ticket)) {
             localStorage.setItem('serviso_support_v3', JSON.stringify(supportTickets));
             updateSupportBadge();
-            showAdminLiveNotification('🎧', 'ახალი Support მოთხოვნა (' + msg.ticket.id + ')', msg.ticket.name + ': ' + msg.ticket.message);
+            refreshLiveChatViews();
+            if (isBrandNew) {
+              showAdminLiveNotification('🎧', 'ახალი Support მოთხოვნა (' + msg.ticket.id + ')', msg.ticket.name + ': ' + msg.ticket.message);
+            }
             if (!document.getElementById('admin-modal').classList.contains('hidden')) {
               renderAdminContent();
             }
@@ -1494,19 +1526,22 @@
     }
 
     function openAdminGate() {
-      setOwnerModeEnabled(true);
+      if (!isOwnerModeEnabled() && !adminPin) {
+        return;
+      }
       if (adminPin) {
         document.getElementById('admin-pin-input').value = '';
         document.getElementById('admin-pin-error').classList.add('hidden');
         document.getElementById('admin-pin-modal').classList.remove('hidden');
       } else {
+        setOwnerModeEnabled(true);
         openAdminPanel();
       }
     }
 
     function verifyAdminPin() {
       const entered = document.getElementById('admin-pin-input').value;
-      if (entered === adminPin) {
+      if (adminPin && entered === adminPin) {
         setOwnerModeEnabled(true);
         closeModal('admin-pin-modal');
         openAdminPanel();
@@ -1516,6 +1551,7 @@
     }
 
     function openAdminPanel() {
+      if (!isOwnerModeEnabled() && !adminPin) return;
       setOwnerModeEnabled(true);
       document.getElementById('admin-modal').classList.remove('hidden');
       pullEventsFromRemoteSync();
@@ -1709,8 +1745,8 @@
         container.innerHTML = `
           <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div>
-              <h4 class="font-bold text-white">დახმარების ცენტრის მიმართვები — მხოლოდ თქვენთან (${supportTickets.length})</h4>
-              <p class="text-[11px] text-emerald-400">✓ აქტიურია Owner Inbox Sync: სხვა მოწყობილობიდან/ბრაუზერიდან გამოგზავნილი Support შეტყობინებები მოდის მხოლოდ თქვენთან</p>
+              <h4 class="font-bold text-white">დახმარების ცენტრის მიმართვები და Live Chat — მხოლოდ თქვენთან (${supportTickets.length})</h4>
+              <p class="text-[11px] text-emerald-400">✓ გახსენით „Live Chat“ ნებისმიერ მოთხოვნაზე და მიწერეთ გამომგზავნს რეალურ დროში</p>
             </div>
             <button type="button" onclick="pullEventsFromRemoteSync(true)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-blue-300">↻ განახლება</button>
           </div>
@@ -1720,19 +1756,25 @@
             </div>
           ` : `
             <div class="space-y-3">
-              ${supportTickets.map((t, idx) => `
+              ${supportTickets.map((t, idx) => {
+                const msgCount = Array.isArray(t.messages) ? t.messages.length : 1;
+                return `
                 <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
                     <div class="flex flex-wrap items-center gap-2 mb-1">
                       <span class="font-mono text-[11px] font-bold text-slate-400">${t.id}</span>
-                      <span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-xs font-bold">${t.topic}</span>
-                      <span class="text-xs text-slate-400">${t.createdAt}</span>
+                      <span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-xs font-bold">${escapeHtml(t.topic)}</span>
+                      <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[11px] font-bold">💬 ${msgCount} მესიჯი</span>
+                      <span class="text-xs text-slate-400">${escapeHtml(t.createdAt)}</span>
                     </div>
-                    <p class="text-sm text-white font-medium mb-1">${t.message}</p>
-                    <p class="text-xs text-slate-400">გამომგზავნი: <strong class="text-slate-200">${t.name}</strong> • კონტაქტი: <strong class="text-blue-400">${t.contact}</strong></p>
+                    <p class="text-sm text-white font-medium mb-1">${escapeHtml(t.message)}</p>
+                    <p class="text-xs text-slate-400">გამომგზავნი: <strong class="text-slate-200">${escapeHtml(t.name)}</strong> • კონტაქტი: <strong class="text-blue-400">${escapeHtml(t.contact)}</strong></p>
                   </div>
 
-                  <div class="flex items-center gap-2 shrink-0">
+                  <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <button type="button" onclick="openAdminSupportChat('${escapeAttr(t.id)}')" class="h-9 px-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">
+                      💬 Live Chat
+                    </button>
                     <select onchange="adminUpdateSupportStatus(${idx}, this.value)" class="h-9 px-2.5 rounded-xl border border-slate-700 text-xs font-bold bg-slate-950 text-white">
                       <option value="ღია" ${t.status === 'ღია' ? 'selected' : ''}>🟡 ღია</option>
                       <option value="პასუხგაცემული" ${t.status === 'პასუხგაცემული' ? 'selected' : ''}>🔵 პასუხგაცემული</option>
@@ -1741,7 +1783,8 @@
                     <button type="button" onclick="adminDeleteSupportTicket(${idx})" class="h-9 px-3 rounded-xl bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 text-xs font-bold">წაშლა</button>
                   </div>
                 </div>
-              `).join('')}
+              `;
+              }).join('')}
             </div>
           `}
         `;
@@ -1809,7 +1852,7 @@
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800">
               <h4 class="font-bold text-base text-white mb-1">ადმინ პანელის PIN-კოდით დაცვა</h4>
-              <p class="text-xs text-slate-400 mb-4">დააყენეთ პაროლი/PIN, რომ ადმინ პანელში შესვლა მხოლოდ თქვენ შეძლოთ.</p>
+              <p class="text-xs text-slate-400 mb-4">დააყენეთ პაროლი/PIN, რომ Ctrl+Shift+A და ადმინ პანელი იმუშაოს მხოლოდ თქვენზე.</p>
 
               <form onsubmit="adminSavePin(event)" class="space-y-3">
                 <div>
@@ -1825,7 +1868,7 @@
 
             <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800">
               <h4 class="font-bold text-base text-white mb-1">სხვა მოწყობილობებთან სინქრონიზაცია (Owner Inbox)</h4>
-              <p class="text-xs text-slate-400 mb-4">სტუმრების მოთხოვნები და Support შეტყობინებები მოდის მხოლოდ თქვენთან (მფლობელის ადმინ პანელში).</p>
+              <p class="text-xs text-slate-400 mb-4">სტუმრების მოთხოვნები და Live Chat შეტყობინებები მოდის მხოლოდ თქვენთან.</p>
 
               <form onsubmit="adminSaveSyncConfig(event)" class="space-y-3">
                 <div>
@@ -1909,6 +1952,248 @@
 
     function adminUpdateLeadStatus(idx, status) {
       clientRequests[idx].status = status;
+      saveAllState(false);
+      showToast('ლიდის სტატუსი განახლდა');
+    }
+
+    function adminDeleteLead(idx) {
+      clientRequests.splice(idx, 1);
+      saveAllState(false);
+      renderAdminContent();
+      showToast('მოთხოვნა წაიშალა');
+    }
+
+    function adminSavePricing(e) {
+      e.preventDefault();
+      pricing.top7 = Number(document.getElementById('admin-price-top7').value) || 15;
+      pricing.top30 = Number(document.getElementById('admin-price-top30').value) || 45;
+      pricing.iban = (document.getElementById('admin-pay-iban')?.value || pricing.iban).trim();
+      pricing.recipient = (document.getElementById('admin-pay-recipient')?.value || pricing.recipient).trim();
+      saveAllState(false);
+      renderSpecialists();
+      showToast('TOP პაკეტის ფასები და IBAN განახლდა!');
+    }
+
+    function adminSavePin(e) {
+      e.preventDefault();
+      const val = document.getElementById('new-admin-pin').value.trim();
+      adminPin = val;
+      localStorage.setItem('serviso_admin_pin_v3', adminPin);
+      if (val) {
+        setOwnerModeEnabled(true);
+      }
+      renderAdminContent();
+      showToast(val ? 'ადმინ PIN კოდი დაყენდა!' : 'PIN კოდი გაუქმდა');
+    }
+
+    function adminRemovePin() {
+      adminPin = '';
+      localStorage.removeItem('serviso_admin_pin_v3');
+      renderAdminContent();
+      showToast('PIN კოდი მოიხსნა');
+    }
+
+    function updateSupportBadge() {
+      const openCount = (supportTickets || []).filter(t => t.status !== 'დახურული').length;
+      const badge = document.getElementById('admin-support-badge');
+      if (badge) badge.textContent = String(openCount);
+    }
+
+    function renderChatMessagesHtml(ticket) {
+      const msgs = Array.isArray(ticket?.messages) ? ticket.messages : [];
+      if (msgs.length === 0) {
+        return '<p class="text-center text-slate-500 py-6">ჯერ შეტყობინებები არ არის</p>';
+      }
+      return msgs.map(m => {
+        const isAdmin = m.sender === 'admin';
+        return `
+          <div class="flex flex-col ${isAdmin ? 'items-end' : 'items-start'}">
+            <span class="text-[10px] text-slate-400 mb-0.5 px-1">${escapeHtml(m.author || (isAdmin ? 'ადმინისტრაცია' : 'მომხმარებელი'))} • ${escapeHtml(m.time || '')}</span>
+            <div class="max-w-[82%] px-3.5 py-2 rounded-2xl leading-relaxed ${isAdmin ? 'bg-blue-600 text-white rounded-br-sm' : 'bg-slate-800 text-slate-100 rounded-bl-sm'}">
+              ${escapeHtml(m.text)}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function showSenderLiveChat(ticketId) {
+      const ticket = supportTickets.find(t => t.id === ticketId);
+      const chatBox = document.getElementById('support-live-chat-box');
+      const formEl = document.getElementById('support-ticket-form');
+      if (!ticket || !chatBox || !formEl) return;
+
+      activeSupportTicketId = ticket.id;
+      localStorage.setItem('serviso_active_support_ticket_v5', ticket.id);
+
+      formEl.classList.add('hidden');
+      chatBox.classList.remove('hidden');
+
+      document.getElementById('sup-chat-title').textContent = 'Live Chat — ' + (ticket.name || 'მომხმარებელი');
+      document.getElementById('sup-chat-ticket-id').textContent = '#' + ticket.id;
+      document.getElementById('sup-chat-subtitle').textContent = 'თემა: ' + (ticket.topic || '') + ' • ადმინისტრაციასთან პირდაპირი კავშირი';
+
+      const msgContainer = document.getElementById('sup-chat-messages');
+      msgContainer.innerHTML = renderChatMessagesHtml(ticket);
+      msgContainer.scrollTop = msgContainer.scrollHeight;
+    }
+
+    function resetSupportToNewForm() {
+      activeSupportTicketId = '';
+      localStorage.removeItem('serviso_active_support_ticket_v5');
+      const chatBox = document.getElementById('support-live-chat-box');
+      const formEl = document.getElementById('support-ticket-form');
+      if (chatBox) chatBox.classList.add('hidden');
+      if (formEl) formEl.classList.remove('hidden');
+    }
+
+    function openAdminSupportChat(ticketId) {
+      const ticket = supportTickets.find(t => t.id === ticketId);
+      if (!ticket) return;
+      adminChatTicketId = ticket.id;
+      document.getElementById('admin-chat-title').textContent = '💬 Live Chat — ' + (ticket.name || 'მომხმარებელი');
+      document.getElementById('admin-chat-meta').textContent = '#' + ticket.id + ' • ' + (ticket.contact || '') + ' • ' + (ticket.topic || '');
+      const msgBox = document.getElementById('admin-chat-messages');
+      msgBox.innerHTML = renderChatMessagesHtml(ticket);
+      msgBox.scrollTop = msgBox.scrollHeight;
+      document.getElementById('admin-support-chat-modal').classList.remove('hidden');
+    }
+
+    function refreshLiveChatViews() {
+      if (activeSupportTicketId) {
+        const t = supportTickets.find(x => x.id === activeSupportTicketId);
+        const supBox = document.getElementById('support-live-chat-box');
+        if (t && supBox && !supBox.classList.contains('hidden')) {
+          const el = document.getElementById('sup-chat-messages');
+          if (el) {
+            el.innerHTML = renderChatMessagesHtml(t);
+            el.scrollTop = el.scrollHeight;
+          }
+        }
+      }
+      if (adminChatTicketId) {
+        const at = supportTickets.find(x => x.id === adminChatTicketId);
+        const admModal = document.getElementById('admin-support-chat-modal');
+        if (at && admModal && !admModal.classList.contains('hidden')) {
+          const el = document.getElementById('admin-chat-messages');
+          if (el) {
+            el.innerHTML = renderChatMessagesHtml(at);
+            el.scrollTop = el.scrollHeight;
+          }
+        }
+      }
+    }
+
+    function sendSupportChatMessage(e, role) {
+      e.preventDefault();
+      const targetId = role === 'admin' ? adminChatTicketId : activeSupportTicketId;
+      const inputEl = document.getElementById(role === 'admin' ? 'admin-chat-input' : 'sup-chat-input');
+      const text = (inputEl?.value || '').trim();
+      if (!targetId || !text) return;
+
+      const ticket = supportTickets.find(t => t.id === targetId);
+      if (!ticket) return;
+
+      if (!Array.isArray(ticket.messages)) ticket.messages = [];
+      const newMsg = {
+        id: 'm-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        sender: role === 'admin' ? 'admin' : 'sender',
+        author: role === 'admin' ? 'ადმინისტრაცია' : (ticket.name || 'მომხმარებელი'),
+        text,
+        time: new Date().toLocaleTimeString('ka-GE', { hour: '2-digit', minute: '2-digit' })
+      };
+      ticket.messages.push(newMsg);
+      ticket.message = text;
+      if (role === 'admin') {
+        ticket.status = 'პასუხგაცემული';
+      }
+
+      inputEl.value = '';
+      saveAllState(false);
+      refreshLiveChatViews();
+      if (!document.getElementById('admin-modal').classList.contains('hidden')) {
+        renderAdminContent();
+      }
+
+      if (syncChannel) {
+        syncChannel.postMessage({ type: 'SUPPORT_CHAT_UPDATE', ticket });
+      }
+      pushEventToRemoteSync('SUPPORT_CHAT_UPDATE', ticket);
+    }
+
+    function openSupportModal() {
+      const modal = document.getElementById('support-modal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      if (activeSupportTicketId && supportTickets.some(t => t.id === activeSupportTicketId)) {
+        showSenderLiveChat(activeSupportTicketId);
+      } else {
+        resetSupportToNewForm();
+      }
+    }
+
+    function submitSupportTicket(e) {
+      e.preventDefault();
+      const senderName = document.getElementById('sup-name').value.trim();
+      const initialMsg = document.getElementById('sup-message').value.trim();
+      const nowTime = new Date().toLocaleTimeString('ka-GE', { hour: '2-digit', minute: '2-digit' });
+      const ticketId = 'SUP-' + Math.floor(1000 + Math.random() * 9000);
+
+      const ticket = {
+        id: ticketId,
+        recipientRole: 'OWNER_ONLY',
+        name: senderName,
+        contact: document.getElementById('sup-contact').value.trim(),
+        topic: document.getElementById('sup-topic').value,
+        message: initialMsg,
+        messages: [
+          {
+            id: 'm-' + Date.now(),
+            sender: 'sender',
+            author: senderName || 'მომხმარებელი',
+            text: initialMsg,
+            time: nowTime
+          }
+        ],
+        status: 'ღია',
+        createdAt: new Date().toLocaleString('ka-GE', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })
+      };
+      supportTickets.unshift(ticket);
+      saveAllState(false);
+      if (syncChannel) {
+        syncChannel.postMessage({ type: 'NEW_SUPPORT_TICKET', ticket });
+      }
+      pushEventToRemoteSync('NEW_SUPPORT_TICKET', ticket);
+      e.target.reset();
+      showSenderLiveChat(ticket.id);
+      showToast('Live Chat გაიხსნა! შეგიძლიათ მიწეროთ ადმინისტრაციას');
+    }
+
+    function adminUpdateSupportStatus(idx, status) {
+      if (supportTickets[idx]) {
+        supportTickets[idx].status = status;
+        saveAllState(false);
+        renderAdminContent();
+        showToast('Support შეტყობინების სტატუსი განახლდა');
+      }
+    }
+
+    function adminDeleteSupportTicket(idx) {
+      supportTickets.splice(idx, 1);
+      saveAllState(false);
+      renderAdminContent();
+      showToast('Support შეტყობინება წაიშალა');
+    }
+
+    populateDistrictSelects();
+    applyOwnerAdminVisibility();
+    updateSupportBadge();
+    updateHeaderRevenuePill();
+    renderSpecialists();
+    checkSecretAdminEntry();
+    pullEventsFromRemoteSync(false);
+    setInterval(() => pullEventsFromRemoteSync(false), 3000);
+</script>    clientRequests[idx].status = status;
       saveAllState(false);
       showToast('ლიდის სტატუსი განახლდა');
     }
