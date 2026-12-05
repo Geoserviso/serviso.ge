@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#051120" />
   <meta name="description" content="serviso.ge — მოძებნე სანტექნიკოსი, ელექტრიკოსი, დასუფთავება და სხვა ადგილობრივი სერვისები საქართველოში." />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <title>serviso.ge — იპოვე სანდო ხელოსანი მარტივად</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -47,7 +48,7 @@
   <main>
     <section class="hero" id="home">
       <div class="hero-house" aria-hidden="true"></div>
-      <div class="hero-glow-left" aria-hidden="true"></div>
+      <div class="hero-accent-arc" aria-hidden="true"></div>
       <div class="site-container hero-content">
         <span class="hero-pill"><span class="gold-crown">♛</span> სანდო პროფესიონალები • საქართველოს მასშტაბით</span>
         <h1>იპოვე სანდო ხელოსანი ან <br><span>დასუფთავების სერვისი სწრაფად</span></h1>
@@ -82,6 +83,19 @@
         <button type="button" class="visual-category-card" onclick="selectCategory('renovation')" aria-label="რემონტი და ხელოსნები"><img src="assets/category-renovation.webp" alt="რემონტი და ხელოსნები" /></button>
         <button type="button" class="visual-category-card" onclick="selectCategory('cleaning')" aria-label="დასუფთავება"><img src="assets/category-cleaning.webp" alt="დასუფთავება" /></button>
       </div>
+
+      <div class="more-services-heading">
+        <div><span class="eyebrow">აღმოაჩინე მეტი</span><h3>ყველაფერი, რაც სახლსა და საქმეს სჭირდება</h3></div>
+        <span class="more-services-caption">აირჩიე სასურველი მიმართულება</span>
+      </div>
+      <div class="more-services-grid">
+        <button type="button" class="service-mini-tile" onclick="selectCategory('painter')"><span class="service-mini-icon mini-violet"><svg viewBox="0 0 24 24"><path d="M7 3h10a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM12 11v4m0 0h4m-4 0v6"/></svg></span><span><strong>მალიარი</strong><small>შეღებვა და განახლება</small></span><span class="service-mini-arrow">↗</span></button>
+        <button type="button" class="service-mini-tile" onclick="selectCategory('facade_cleaning')"><span class="service-mini-icon mini-blue"><svg viewBox="0 0 24 24"><path d="M5 21V3h14v18M9 7h2m2 0h2M9 11h2m2 0h2M9 15h2m2 0h2M3 21h18"/></svg></span><span><strong>ვიტრაჟების წმენდა</strong><small>ფასადები და მინა</small></span><span class="service-mini-arrow">↗</span></button>
+        <button type="button" class="service-mini-tile" onclick="selectCategory('cleaning_service')"><span class="service-mini-icon mini-cyan"><svg viewBox="0 0 24 24"><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3ZM19 17l.7 2.3L22 20l-2.3.7L19 23l-.7-2.3L16 20l2.3-.7L19 17Z"/></svg></span><span><strong>კლინინგ სერვისი</strong><small>პროფესიონალური დალაგება</small></span><span class="service-mini-arrow">↗</span></button>
+        <button type="button" class="service-mini-tile" onclick="selectCategory('window_cleaning')"><span class="service-mini-icon mini-teal"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18M3 12h18m-2-6-3 3"/></svg></span><span><strong>ფანჯრების წმენდა</strong><small>სუფთა ხედები</small></span><span class="service-mini-arrow">↗</span></button>
+        <button type="button" class="service-mini-tile" onclick="selectCategory('industrial_climbing')"><span class="service-mini-icon mini-amber"><svg viewBox="0 0 24 24"><path d="m5 21 8-18 6 18H5ZM8 15h8m-6-5h4"/></svg></span><span><strong>სამრეწველო ალპინიზმი</strong><small>სიმაღლეზე სამუშაოები</small></span><span class="service-mini-arrow">↗</span></button>
+        <button type="button" class="service-mini-tile" onclick="selectCategory('tow_truck')"><span class="service-mini-icon mini-rose"><svg viewBox="0 0 24 24"><path d="M3 9h11v9H3V9Zm11 3h4l3 3v3h-7v-6ZM6 9V5h11M9 5v4M6 18h1m10 0h1"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg></span><span><strong>ევაკუატორი</strong><small>დახმარება გზაზე</small></span><span class="service-mini-arrow">↗</span></button>
+      </div>
     </section>
 
     <section id="catalog" class="site-container catalog-section">
@@ -96,6 +110,23 @@
         </div>
       </div>
       <div id="specialists-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+
+    <section class="site-container feature-section" aria-label="დახმარება და სერვისები">
+      <div class="feature-lead">
+        <div class="feature-photo" aria-hidden="true"></div>
+        <div class="feature-lead-content"><span class="feature-overline"><span class="feature-dot"></span> მარტივი გამოსავალი</span>
+          <h2>შენი საქმე — <span>სანდო ხელში.</span></h2>
+          <p>ვერ იპოვე ზუსტად ის, რაც გჭირდება? აღწერე სამუშაო და დატოვე მოთხოვნა.</p>
+          <button type="button" onclick="openRequestModal()">დატოვე მოთხოვნა <span>↗</span></button>
+        </div>
+      </div>
+      <div class="feature-benefits">
+        <div class="feature-benefit"><span class="feature-benefit-icon"><svg viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/><circle cx="12" cy="12" r="10"/></svg></span><div><h3>აირჩიე შენთვის შესაფერისი</h3><p>კატეგორიით, ქალაქით ან უბნით მოძებნე სპეციალისტი.</p></div></div>
+        <div class="feature-benefit"><span class="feature-benefit-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9h8M8 12h5"/></svg></span><div><h3>დაუკავშირდი მარტივად</h3><p>გაუგზავნე მოთხოვნა და დაუკავშირდი პირდაპირ.</p></div></div>
+        <div class="feature-benefit"><span class="feature-benefit-icon"><svg viewBox="0 0 24 24"><path d="M4 20V7l8-4 8 4v13M2 20h20M9 20v-7h6v7M9 9h.01M15 9h.01"/></svg></span><div><h3>ერთი სივრცე — მრავალი სერვისი</h3><p>სახლის მოვლა, რემონტი და ყოველდღიური დახმარება.</p></div></div>
+      </div>
     </section>
 
     <section id="how-it-works" class="site-container how-section">
