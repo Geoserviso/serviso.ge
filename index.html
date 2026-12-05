@@ -230,12 +230,16 @@
   <!-- MODAL 3: ADD SPECIALIST — v5 neon/glass visual, original form behavior retained -->
   <div id="add-specialist-modal" class="fixed inset-0 z-50 hidden modal-backdrop specialist-modal-overlay flex items-center justify-center p-3 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="sp-modal-heading" aria-describedby="sp-modal-description">
     <div class="specialist-modal-shell animate-fade">
-      <div class="specialist-modal-decoration" aria-hidden="true"></div>
+      
       <div class="specialist-modal-inner">
         <div class="specialist-modal-header">
-          <div class="specialist-modal-symbol" aria-hidden="true">
-            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11 16 5l10 6v10l-10 6L6 21V11Z"/><path d="m22 12-10 8m-2-9 12 7"/></svg>
-          </div>
+          <div class="specialist-modal-symbol" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs><linearGradient id="spRoof" x1="10" y1="10" x2="55" y2="49" gradientUnits="userSpaceOnUse"><stop stop-color="#61F4FF"/><stop offset="1" stop-color="#009AFD"/></linearGradient></defs>
+  <path d="M8 24.8 31.5 7 56 25" stroke="url(#spRoof)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M17 22v7M47 22v7" stroke="#34CEFF" stroke-width="5" stroke-linecap="round"/>
+  <path d="M46 30C40 24 25 24 20 30c-6 8 1 13 12 13 8 0 14 3 9 8-6 6-17 4-24-1" stroke="url(#spRoof)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M29 16v8m-4-4h8" stroke="#B5F9FF" stroke-width="2.4" stroke-linecap="round"/>
+</svg></div>
           <div class="specialist-modal-headcopy">
             <h2 id="sp-modal-heading">სპეციალისტის პროფილის დამატება</h2>
             <p id="sp-modal-description">შეავსე მონაცემები, აირჩიე TOP პაკეტი და გააგრძელე რეგისტრაცია.</p>
@@ -248,7 +252,7 @@
         <form id="specialist-registration-form" onsubmit="submitNewSpecialist(event)">
           <div class="specialist-fields-grid">
             <div class="specialist-field">
-              <label for="sp-name">სპეციალისტის სახელი ან კომპანიის დასახელება <span aria-hidden="true">*</span></label>
+              <label for="sp-name">სახელი ან კომპანიის დასახელება <span aria-hidden="true">*</span></label>
               <div class="specialist-input-wrap">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>
                 <input id="sp-name" required type="text" autocomplete="organization" maxlength="110" placeholder="მაგ.: გიორგი — სანტექნიკოსი" />
