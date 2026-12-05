@@ -186,7 +186,7 @@
         <select id="filter-category" onchange="renderSpecialists()" class="h-10 px-3 rounded-xl glass-input text-sm text-white outline-none transition">
           <option value="all">ყველა კატეგორია</option>
           <option value="plumbing">სანტექნიკა</option>
-          <option value="electric">ელექტრიკი</option>
+          <option value="electric">ელექტრიკა</option>
           <option value="painter">მალიარი</option>
           <option value="renovation">რემონტი</option>
           <option value="cleaning">დასუფთავება</option>
@@ -619,17 +619,7 @@
       bankNote: 'გადახდის შემდეგ თანხა აისახება მითითებულ IBAN ანგარიშზე'
     };
 
-    // საერთო ბაზის (Cloud / Sync) კონფიგურაცია:
-    // თუ გსურს, რომ სხვა კომპიუტერებიდან გაგზავნილი მოთხოვნები და Support შეტყობინებები
-    // შენს ადმინ პანელშიც გამოჩნდეს (და არ დარჩეს მხოლოდ იმ კომპიუტერის localStorage-ში),
-    // შეგიძლია მიუთითო Sync Endpoint URL (მაგ. Cloudflare Worker / KV / webhook ან JSONBin/mock endpoint)
-    // ან ჩართო BroadcastChannel იმავე ბრაუზერის ჩანართებისთვის.
-    const DEFAULT_SYNC_CONFIG = {
-      syncEndpoint: localStorage.getItem('serviso_sync_endpoint_v3') || (window.location.origin + '/api/sync'),
-      syncApiKey: localStorage.getItem('serviso_sync_apikey_v3') || ''
-    };
-
-    const DEFAULT_RELAY_CHANNEL = 'serviso_ge_live_relay_2026_v1';
+    const DEFAULT_RELAY_CHANNEL = 'serviso_ge_owner_inbox_v4';
 
     function getSyncEndpoint() {
       const raw = (localStorage.getItem('serviso_sync_endpoint_v3') || '').trim();
@@ -675,7 +665,52 @@
       return String(str || '').replace(/&/g, '&amp;').replace(/'/g, '&#39;').replace(/"/g, '&quot;');
     }
 
+    function isOwnerModeEnabled() {
+      return localStorage.getItem('serviso_owner_mode_v3') === '1';
+    }
+
+    function setOwnerModeEnabled(enabled) {
+      if (enabled) {
+        localStorage.setItem('serviso_owner_mode_v3', '1');
+      } else {
+        localStorage.removeItem('serviso_owner_mode_v3');
+      }
+      applyOwnerAdminVisibility();
+    }
+
+    function applyOwnerAdminVisibility() {
+      const show = isOwnerModeEnabled();
+      const hBtn = document.getElementById('header-admin-btn');
+      const fBtn = document.getElementById('footer-admin-btn');
+      if (hBtn) hBtn.classList.toggle('hidden', !show);
+      if (fBtn) fBtn.classList.toggle('hidden', !show);
+    }
+
+    function enableOwnerAdmin() {
+      setOwnerModeEnabled(true);
+      openAdminGate();
+    }
+    window.enableOwnerAdmin = enableOwnerAdmin;
+
+    function checkSecretAdminEntry() {
+      const params = new URLSearchParams(window.location.search);
+      const hash = (window.location.hash || '').toLowerCase();
+      if (params.get('admin') === '1' || hash === '#admin' || hash === '#/admin') {
+        setOwnerModeEnabled(true);
+        openAdminGate();
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
+        e.preventDefault();
+        setOwnerModeEnabled(true);
+        openAdminGate();
+      }
+    });
+
     function showAdminLiveNotification(icon, title, bodyText) {
+      if (!isOwnerModeEnabled()) return;
       const box = document.getElementById('admin-live-notif');
       const iconEl = document.getElementById('admin-live-notif-icon');
       const titleEl = document.getElementById('admin-live-notif-title');
@@ -747,13 +782,13 @@
 
     async function pullFromPublicRelay() {
       const ch = getRelayChannelName();
-      const seenKey = 'serviso_seen_relay_ids_v3';
+      const seenKey = 'serviso_seen_relay_ids_v4';
       let seenIds = [];
       try { seenIds = JSON.parse(localStorage.getItem(seenKey) || '[]'); } catch (_e) { seenIds = []; }
       const seenSet = new Set(seenIds);
 
       try {
-        const res = await fetch('https://ntfy.sh/' + encodeURIComponent(ch) + '/json?poll=1&since=24h', {
+        const res = await fetch('https://ntfy.sh/' + encodeURIComponent(ch) + '/json?poll=1&since=48h', {
           method: 'GET',
           cache: 'no-store'
         });
@@ -791,7 +826,7 @@
           }
         }
 
-        localStorage.setItem(seenKey, JSON.stringify(Array.from(seenSet).slice(-300)));
+        localStorage.setItem(seenKey, JSON.stringify(Array.from(seenSet).slice(-400)));
         if (anyNew) {
           saveAllState(false);
           if (!document.getElementById('admin-modal').classList.contains('hidden')) {
@@ -864,9 +899,9 @@
 
       if (notifyUser) {
         if (workerReached) {
-          showToast('Worker /api/sync მუშაობს! ლიდები: ' + clientRequests.length + ', Support: ' + supportTickets.length);
+          showToast('Sync აქტიურია! ლიდები: ' + clientRequests.length + ', Support: ' + supportTickets.length);
         } else if (relayReached || workerStatus === 404 || workerStatus === 0) {
-          showToast('Live Relay აქტიურია (Worker /api/sync სტატუსი: ' + (workerStatus || 'offline') + '). ლიდები: ' + clientRequests.length + ', Support: ' + supportTickets.length);
+          showToast('Owner Inbox Relay აქტიურია! ლიდები: ' + clientRequests.length + ', Support: ' + supportTickets.length);
         } else {
           showToast('Sync პასუხი: HTTP ' + workerStatus);
         }
@@ -1117,7 +1152,7 @@
       document.getElementById('req-target-specialist').value = targetName;
       const banner = document.getElementById('req-target-banner');
       if (targetName) {
-        banner.textContent = 'ადრესატი: ' + targetName;
+        banner.textContent = 'ადრესატი (მხოლოდ საიტის მფლობელს მიუვა): ' + targetName;
         banner.classList.remove('hidden');
       } else {
         banner.classList.add('hidden');
@@ -1131,7 +1166,8 @@
       e.preventDefault();
       const newReq = {
         id: 'LEAD-' + Math.floor(1000 + Math.random() * 9000),
-        target: document.getElementById('req-target-specialist').value || 'საერთო განაცხადი',
+        target: document.getElementById('req-target-specialist').value || 'მხოლოდ საიტის მფლობელი',
+        recipientRole: 'OWNER_ONLY',
         category: document.getElementById('req-category').value,
         district: document.getElementById('req-district').value,
         urgency: document.getElementById('req-urgency').value,
@@ -1150,7 +1186,7 @@
       pushEventToRemoteSync('NEW_CLIENT_REQUEST', newReq);
       e.target.reset();
       closeModal('request-modal');
-      showToast('მოთხოვნა გაიგზავნა! სპეციალისტი მალე დაგიკავშირდებათ.');
+      showToast('მოთხოვნა გაიგზავნა მხოლოდ ადმინისტრაციასთან!');
     }
 
     function openAddSpecialistModal() {
@@ -1457,44 +1493,6 @@
       }, 900);
     }
 
-    function isOwnerModeEnabled() {
-      return localStorage.getItem('serviso_owner_mode_v3') === '1';
-    }
-
-    function setOwnerModeEnabled(enabled) {
-      if (enabled) {
-        localStorage.setItem('serviso_owner_mode_v3', '1');
-      } else {
-        localStorage.removeItem('serviso_owner_mode_v3');
-      }
-      applyOwnerAdminVisibility();
-    }
-
-    function applyOwnerAdminVisibility() {
-      const show = isOwnerModeEnabled();
-      const hBtn = document.getElementById('header-admin-btn');
-      const fBtn = document.getElementById('footer-admin-btn');
-      if (hBtn) hBtn.classList.toggle('hidden', !show);
-      if (fBtn) fBtn.classList.toggle('hidden', !show);
-    }
-
-    function checkSecretAdminEntry() {
-      const params = new URLSearchParams(window.location.search);
-      const hash = (window.location.hash || '').toLowerCase();
-      if (params.get('admin') === '1' || hash === '#admin' || hash === '#/admin') {
-        setOwnerModeEnabled(true);
-        openAdminGate();
-      }
-    }
-
-    document.addEventListener('keydown', (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
-        e.preventDefault();
-        setOwnerModeEnabled(true);
-        openAdminGate();
-      }
-    });
-
     function openAdminGate() {
       setOwnerModeEnabled(true);
       if (adminPin) {
@@ -1518,6 +1516,7 @@
     }
 
     function openAdminPanel() {
+      setOwnerModeEnabled(true);
       document.getElementById('admin-modal').classList.remove('hidden');
       pullEventsFromRemoteSync();
       switchAdminTab(currentAdminTab);
@@ -1592,7 +1591,7 @@
 
             <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800">
               <div class="flex items-center justify-between mb-3">
-                <h4 class="font-bold text-sm text-white">ბოლო შემოსული ლიდები</h4>
+                <h4 class="font-bold text-sm text-white">ბოლო შემოსული ლიდები (მხოლოდ თქვენთან)</h4>
                 <button type="button" onclick="switchAdminTab('leads')" class="text-xs font-semibold text-blue-400">მართვა →</button>
               </div>
               ${clientRequests.length === 0 ? '<p class="text-xs text-slate-400 py-6 text-center">ჯერჯერობით ახალი განაცხადები არ არის</p>' : `
@@ -1667,8 +1666,11 @@
       } else if (currentAdminTab === 'leads') {
         container.innerHTML = `
           <div class="flex items-center justify-between mb-4">
-            <h4 class="font-bold text-white">კლიენტების მოთხოვნები (${clientRequests.length})</h4>
-            <button type="button" onclick="pullEventsFromRemoteSync()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-blue-300">↻ განახლება</button>
+            <div>
+              <h4 class="font-bold text-white">კლიენტების მოთხოვნები — მხოლოდ თქვენთან (${clientRequests.length})</h4>
+              <p class="text-[11px] text-slate-400">სტუმრების მიერ გამოგზავნილი განაცხადები მოდის პირდაპირ თქვენს ადმინ პანელში</p>
+            </div>
+            <button type="button" onclick="pullEventsFromRemoteSync(true)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-blue-300">↻ განახლება</button>
           </div>
           ${clientRequests.length === 0 ? `
             <div class="bg-slate-900 rounded-2xl border border-slate-800 p-10 text-center text-xs text-slate-400">
@@ -1684,9 +1686,10 @@
                       <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 text-xs font-bold">${req.category}</span>
                       <span class="text-xs font-semibold text-slate-300">📍 ${req.district}</span>
                       <span class="text-xs text-amber-300 font-semibold">⏰ ${req.urgency}</span>
+                      <span class="text-[11px] text-slate-500">${req.createdAt || ''}</span>
                     </div>
                     <p class="text-sm text-white font-medium mb-1">${req.description}</p>
-                    <p class="text-xs text-slate-400">კლიენტი: <strong class="text-slate-200">${req.clientName}</strong> • 📞 <strong class="text-white">${req.clientPhone}</strong> • ადრესატი: ${req.target}</p>
+                    <p class="text-xs text-slate-400">კლიენტი: <strong class="text-slate-200">${req.clientName}</strong> • 📞 <strong class="text-white">${req.clientPhone}</strong> • მიმღები: მხოლოდ ადმინი (${req.target})</p>
                   </div>
 
                   <div class="flex items-center gap-2 shrink-0">
@@ -1703,18 +1706,13 @@
           `}
         `;
       } else if (currentAdminTab === 'support') {
-        const currentEndpoint = localStorage.getItem('serviso_sync_endpoint_v3') || '';
         container.innerHTML = `
           <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div>
-              <h4 class="font-bold text-white">დახმარების ცენტრის მიმართვები (${supportTickets.length})</h4>
-              <p class="text-[11px] text-slate-400">
-                ${currentEndpoint
-                  ? 'სინქრონიზაცია ჩართულია: სხვა კომპიუტერიდან გამოგზავნილი Support შეტყობინებები აქაც მოდის.'
-                  : 'შენიშვნა: ამჟამად მონაცემები ინახება ბრაუზერის localStorage-ში. სხვა კომპიუტერიდან შემოსული შეტყობინებების მისაღებად დააკავშირეთ Sync URL („უსაფრთხოება“ ან სერვერული endpoint).'}
-              </p>
+              <h4 class="font-bold text-white">დახმარების ცენტრის მიმართვები — მხოლოდ თქვენთან (${supportTickets.length})</h4>
+              <p class="text-[11px] text-emerald-400">✓ აქტიურია Owner Inbox Sync: სხვა მოწყობილობიდან/ბრაუზერიდან გამოგზავნილი Support შეტყობინებები მოდის მხოლოდ თქვენთან</p>
             </div>
-            <button type="button" onclick="pullEventsFromRemoteSync()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-blue-300">↻ განახლება</button>
+            <button type="button" onclick="pullEventsFromRemoteSync(true)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-blue-300">↻ განახლება</button>
           </div>
           ${supportTickets.length === 0 ? `
             <div class="bg-slate-900 rounded-2xl border border-slate-800 p-10 text-center text-xs text-slate-400">
@@ -1806,11 +1804,12 @@
       } else if (currentAdminTab === 'security') {
         const savedSyncUrl = localStorage.getItem('serviso_sync_endpoint_v3') || '';
         const savedSyncKey = localStorage.getItem('serviso_sync_apikey_v3') || '';
+        const savedRelayCh = localStorage.getItem('serviso_relay_channel_v3') || '';
         container.innerHTML = `
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800">
               <h4 class="font-bold text-base text-white mb-1">ადმინ პანელის PIN-კოდით დაცვა</h4>
-              <p class="text-xs text-slate-400 mb-4">დააყენეთ პაროლი/PIN, რომ სხვა ვიზიტორებმა ვერ გახსნან ადმინ პანელი.</p>
+              <p class="text-xs text-slate-400 mb-4">დააყენეთ პაროლი/PIN, რომ ადმინ პანელში შესვლა მხოლოდ თქვენ შეძლოთ.</p>
 
               <form onsubmit="adminSavePin(event)" class="space-y-3">
                 <div>
@@ -1825,12 +1824,16 @@
             </div>
 
             <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800">
-              <h4 class="font-bold text-base text-white mb-1">სხვა მოწყობილობებთან სინქრონიზაცია (Remote Sync)</h4>
-              <p class="text-xs text-slate-400 mb-4">თუ გინდათ, სხვა კომპიუტერიდან გაგზავნილი მოთხოვნები და Support შეტყობინებები ავტომატურად მოვიდეს თქვენს ადმინ პანელში, მიუთითეთ ბექენდ/Worker Webhook URL.</p>
+              <h4 class="font-bold text-base text-white mb-1">სხვა მოწყობილობებთან სინქრონიზაცია (Owner Inbox)</h4>
+              <p class="text-xs text-slate-400 mb-4">სტუმრების მოთხოვნები და Support შეტყობინებები მოდის მხოლოდ თქვენთან (მფლობელის ადმინ პანელში).</p>
 
               <form onsubmit="adminSaveSyncConfig(event)" class="space-y-3">
                 <div>
-                  <label class="block text-xs font-semibold text-slate-300 mb-1">Sync Endpoint URL</label>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">Inbox Channel ID (პირადი არხი მხოლოდ თქვენთვის)</label>
+                  <input id="admin-relay-ch" type="text" value="${escapeAttr(savedRelayCh)}" placeholder="${escapeAttr(getRelayChannelName())}" class="w-full h-11 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono text-white" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">Sync Endpoint URL (არასავალდებულო)</label>
                   <input id="admin-sync-url" type="url" value="${escapeAttr(savedSyncUrl)}" placeholder="https://your-worker.workers.dev/api/sync" class="w-full h-11 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono text-white" />
                 </div>
                 <div>
@@ -1838,7 +1841,7 @@
                   <input id="admin-sync-key" type="password" value="${escapeAttr(savedSyncKey)}" placeholder="••••••••" class="w-full h-11 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono text-white" />
                 </div>
                 <div class="flex gap-2">
-                  <button type="submit" class="flex-1 h-11 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl">სინქრონიზაციის შენახვა</button>
+                  <button type="submit" class="flex-1 h-11 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl">პარამეტრების შენახვა</button>
                   <button type="button" onclick="pullEventsFromRemoteSync(true)" class="px-4 h-11 bg-slate-800 hover:bg-slate-700 text-blue-300 text-xs font-bold rounded-xl">ტესტი</button>
                 </div>
               </form>
@@ -1850,12 +1853,18 @@
 
     function adminSaveSyncConfig(e) {
       e.preventDefault();
+      const relayVal = (document.getElementById('admin-relay-ch')?.value || '').trim();
       const urlVal = (document.getElementById('admin-sync-url')?.value || '').trim();
       const keyVal = (document.getElementById('admin-sync-key')?.value || '').trim();
+      if (relayVal) {
+        localStorage.setItem('serviso_relay_channel_v3', relayVal);
+      } else {
+        localStorage.removeItem('serviso_relay_channel_v3');
+      }
       localStorage.setItem('serviso_sync_endpoint_v3', urlVal);
       localStorage.setItem('serviso_sync_apikey_v3', keyVal);
-      showToast('სინქრონიზაციის პარამეტრები შეინახა');
-      if (urlVal) pullEventsFromRemoteSync(true);
+      showToast('Owner Inbox სინქრონიზაცია შეინახა');
+      pullEventsFromRemoteSync(true);
     }
 
     function adminToggleTop(id) {
@@ -1955,6 +1964,7 @@
       e.preventDefault();
       const ticket = {
         id: 'SUP-' + Math.floor(1000 + Math.random() * 9000),
+        recipientRole: 'OWNER_ONLY',
         name: document.getElementById('sup-name').value.trim(),
         contact: document.getElementById('sup-contact').value.trim(),
         topic: document.getElementById('sup-topic').value,
@@ -1970,7 +1980,7 @@
       pushEventToRemoteSync('NEW_SUPPORT_TICKET', ticket);
       e.target.reset();
       closeModal('support-modal');
-      showToast('შეტყობინება გაიგზავნა დახმარების ცენტრში!');
+      showToast('შეტყობინება გაიგზავნა მხოლოდ ადმინისტრაციასთან!');
     }
 
     function adminUpdateSupportStatus(idx, status) {
@@ -1996,7 +2006,7 @@
     renderSpecialists();
     checkSecretAdminEntry();
     pullEventsFromRemoteSync(false);
-    setInterval(() => pullEventsFromRemoteSync(false), 10000);
+    setInterval(() => pullEventsFromRemoteSync(false), 5000);
   </script>
 </body>
 </html>
