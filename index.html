@@ -94,7 +94,7 @@
         იპოვე სანდო ხელოსანი ან დასუფთავების სერვისი სწრაფად
       </h1>
       <p class="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto mb-8">
-        სანტექნიკი, ელექტრიკი, რემონტი, მალიარი, დალაგება, ევაკუატორი სრული მაშტაბური სერვისი — შეარჩიე სპეციალისტი უბნისა და საჭიროების მიხედვით ან დატოვე მოთხოვნა
+        სანტექნიკი, ელექტრიკი, რემონტი, მალიარი, დალაგება, ევაკუატორი, სრული მაშტაბური სერვისი — შეარჩიე სპეციალისტი უბნისა და საჭიროების მიხედვით ან დატოვე მოთხოვნა
       </p>
 
       <!-- SEARCH BAR -->
@@ -629,10 +629,16 @@
       syncApiKey: localStorage.getItem('serviso_sync_apikey_v3') || ''
     };
 
+    const DEFAULT_RELAY_CHANNEL = 'serviso_ge_live_relay_2026_v1';
+
     function getSyncEndpoint() {
       const raw = (localStorage.getItem('serviso_sync_endpoint_v3') || '').trim();
-      if (!raw) return window.location.origin + '/api/sync';
-      // If user entered root worker URL like https://serviso-ge.servisi.workers.dev/, append /api/sync automatically
+      if (!raw) {
+        if (window.location.origin && window.location.origin.startsWith('http')) {
+          return window.location.origin.replace(/\/+$/, '') + '/api/sync';
+        }
+        return '';
+      }
       try {
         const u = new URL(raw);
         if (!u.pathname || u.pathname === '/') {
@@ -643,6 +649,13 @@
       } catch (_e) {
         return raw.endsWith('/api/sync') ? raw : (raw.replace(/\/+$/, '') + '/api/sync');
       }
+    }
+
+    function getRelayChannelName() {
+      const custom = (localStorage.getItem('serviso_relay_channel_v3') || '').trim();
+      if (custom) return custom;
+      const originHost = (window.location.hostname || 'serviso.ge').replace(/[^a-zA-Z0-9_-]/g, '_');
+      return DEFAULT_RELAY_CHANNEL + '_' + originHost;
     }
 
     const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('serviso_ge_sync_v3') : null;
@@ -674,92 +687,191 @@
       box.classList.remove('hidden');
     }
 
-    async function pushEventToRemoteSync(eventType, payload) {
-      const endpoint = getSyncEndpoint();
-      const apiKey = (localStorage.getItem('serviso_sync_apikey_v3') || '').trim();
-      try {
-        const headers = { 'Content-Type': 'application/json' };
-        if (apiKey) {
-          headers['Authorization'] = 'Bearer ' + apiKey;
-          headers['X-Sync-Key'] = apiKey;
-        }
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers,
-          body: JSON.stringify({ eventType, payload, sentAt: new Date().toISOString() })
+    function ingestRemotePayload(data) {
+      if (!data || typeof data !== 'object') return false;
+      let changed = false;
+
+      const remoteTickets = Array.isArray(data.supportTickets)
+        ? data.supportTickets
+        : (Array.isArray(data.tickets) ? data.tickets : []);
+      const remoteLeads = Array.isArray(data.clientRequests)
+        ? data.clientRequests
+        : (Array.isArray(data.leads) ? data.leads : []);
+
+      if (remoteTickets.length > 0) {
+        const existingIds = new Set(supportTickets.map(t => t.id));
+        remoteTickets.forEach(t => {
+          if (t && t.id && !existingIds.has(t.id)) {
+            supportTickets.unshift(t);
+            existingIds.add(t.id);
+            changed = true;
+            showAdminLiveNotification('🎧', 'ახალი Support მოთხოვნა (' + t.id + ')', (t.name || '') + ': ' + (t.message || ''));
+          }
         });
-        return res.ok;
-      } catch (_err) {
+      }
+
+      if (remoteLeads.length > 0) {
+        const existingLeadIds = new Set(clientRequests.map(r => r.id));
+        remoteLeads.forEach(r => {
+          if (r && r.id && !existingLeadIds.has(r.id)) {
+            clientRequests.unshift(r);
+            existingLeadIds.add(r.id);
+            changed = true;
+            showAdminLiveNotification('📩', 'ახალი კლიენტის მოთხოვნა (' + r.id + ')', (r.category || '') + ' • ' + (r.clientPhone || ''));
+          }
+        });
+      }
+
+      if (changed) {
+        saveAllState(false);
+        if (!document.getElementById('admin-modal').classList.contains('hidden')) {
+          renderAdminContent();
+        }
+      }
+      return changed;
+    }
+
+    async function pushToPublicRelay(eventType, payload) {
+      const ch = getRelayChannelName();
+      try {
+        const envelope = JSON.stringify({ eventType, payload, sentAt: new Date().toISOString() });
+        await fetch('https://ntfy.sh/' + encodeURIComponent(ch), {
+          method: 'POST',
+          body: envelope
+        });
+        return true;
+      } catch (_e) {
         return false;
       }
     }
 
-    async function pullEventsFromRemoteSync(notifyUser = false) {
-      const endpoint = getSyncEndpoint();
-      const apiKey = (localStorage.getItem('serviso_sync_apikey_v3') || '').trim();
+    async function pullFromPublicRelay() {
+      const ch = getRelayChannelName();
+      const seenKey = 'serviso_seen_relay_ids_v3';
+      let seenIds = [];
+      try { seenIds = JSON.parse(localStorage.getItem(seenKey) || '[]'); } catch (_e) { seenIds = []; }
+      const seenSet = new Set(seenIds);
+
       try {
-        const headers = {};
-        if (apiKey) {
-          headers['Authorization'] = 'Bearer ' + apiKey;
-          headers['X-Sync-Key'] = apiKey;
-        }
-        const res = await fetch(endpoint + (endpoint.includes('?') ? '&' : '?') + 't=' + Date.now(), {
+        const res = await fetch('https://ntfy.sh/' + encodeURIComponent(ch) + '/json?poll=1&since=24h', {
           method: 'GET',
-          headers,
           cache: 'no-store'
         });
-        if (!res.ok) {
-          if (notifyUser) showToast('Sync პასუხი: HTTP ' + res.status);
-          return false;
-        }
-        const data = await res.json();
-        let changed = false;
+        if (!res.ok) return false;
+        const text = await res.text();
+        const lines = text.split(String.fromCharCode(10)).map(l => l.trim()).filter(Boolean);
+        let anyNew = false;
 
-        const remoteTickets = Array.isArray(data.supportTickets)
-          ? data.supportTickets
-          : (Array.isArray(data.tickets) ? data.tickets : []);
-        const remoteLeads = Array.isArray(data.clientRequests)
-          ? data.clientRequests
-          : (Array.isArray(data.leads) ? data.leads : []);
+        for (const line of lines) {
+          let row;
+          try { row = JSON.parse(line); } catch (_e) { continue; }
+          if (!row || row.event !== 'message' || !row.message) continue;
+          const msgId = row.id || (row.time + '_' + row.message.slice(0, 24));
+          if (seenSet.has(msgId)) continue;
+          seenSet.add(msgId);
 
-        if (remoteTickets.length > 0) {
-          const existingIds = new Set(supportTickets.map(t => t.id));
-          remoteTickets.forEach(t => {
-            if (t && t.id && !existingIds.has(t.id)) {
+          let parsed;
+          try { parsed = JSON.parse(row.message); } catch (_e) { continue; }
+          if (!parsed || !parsed.payload) continue;
+
+          if (parsed.eventType === 'NEW_SUPPORT_TICKET') {
+            const t = parsed.payload;
+            if (t && t.id && !supportTickets.some(x => x.id === t.id)) {
               supportTickets.unshift(t);
-              existingIds.add(t.id);
-              changed = true;
+              anyNew = true;
               showAdminLiveNotification('🎧', 'ახალი Support მოთხოვნა (' + t.id + ')', (t.name || '') + ': ' + (t.message || ''));
             }
-          });
-        }
-
-        if (remoteLeads.length > 0) {
-          const existingLeadIds = new Set(clientRequests.map(r => r.id));
-          remoteLeads.forEach(r => {
-            if (r && r.id && !existingLeadIds.has(r.id)) {
+          } else if (parsed.eventType === 'NEW_CLIENT_REQUEST') {
+            const r = parsed.payload;
+            if (r && r.id && !clientRequests.some(x => x.id === r.id)) {
               clientRequests.unshift(r);
-              existingLeadIds.add(r.id);
-              changed = true;
+              anyNew = true;
               showAdminLiveNotification('📩', 'ახალი კლიენტის მოთხოვნა (' + r.id + ')', (r.category || '') + ' • ' + (r.clientPhone || ''));
             }
-          });
+          }
         }
 
-        if (changed) {
+        localStorage.setItem(seenKey, JSON.stringify(Array.from(seenSet).slice(-300)));
+        if (anyNew) {
           saveAllState(false);
           if (!document.getElementById('admin-modal').classList.contains('hidden')) {
             renderAdminContent();
           }
         }
-        if (notifyUser) {
-          showToast('Sync მუშაობს! ლიდები: ' + remoteLeads.length + ', Support: ' + remoteTickets.length);
-        }
-        return true;
-      } catch (_err) {
-        if (notifyUser) showToast('Sync endpoint-თან კავშირი ვერ მოხერხდა');
+        return anyNew;
+      } catch (_e) {
         return false;
       }
+    }
+
+    async function pushEventToRemoteSync(eventType, payload) {
+      const endpoint = getSyncEndpoint();
+      const apiKey = (localStorage.getItem('serviso_sync_apikey_v3') || '').trim();
+      let workerOk = false;
+
+      if (endpoint) {
+        try {
+          const headers = { 'Content-Type': 'application/json' };
+          if (apiKey) {
+            headers['Authorization'] = 'Bearer ' + apiKey;
+            headers['X-Sync-Key'] = apiKey;
+          }
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({ eventType, payload, sentAt: new Date().toISOString() })
+          });
+          workerOk = res.ok;
+        } catch (_err) {
+          workerOk = false;
+        }
+      }
+
+      const relayOk = await pushToPublicRelay(eventType, payload);
+      return workerOk || relayOk;
+    }
+
+    async function pullEventsFromRemoteSync(notifyUser = false) {
+      const endpoint = getSyncEndpoint();
+      const apiKey = (localStorage.getItem('serviso_sync_apikey_v3') || '').trim();
+      let workerReached = false;
+      let workerStatus = 0;
+
+      if (endpoint) {
+        try {
+          const headers = {};
+          if (apiKey) {
+            headers['Authorization'] = 'Bearer ' + apiKey;
+            headers['X-Sync-Key'] = apiKey;
+          }
+          const res = await fetch(endpoint + (endpoint.includes('?') ? '&' : '?') + 't=' + Date.now(), {
+            method: 'GET',
+            headers,
+            cache: 'no-store'
+          });
+          workerStatus = res.status;
+          if (res.ok) {
+            workerReached = true;
+            const data = await res.json();
+            ingestRemotePayload(data);
+          }
+        } catch (_err) {
+          workerReached = false;
+        }
+      }
+
+      const relayReached = await pullFromPublicRelay();
+
+      if (notifyUser) {
+        if (workerReached) {
+          showToast('Worker /api/sync მუშაობს! ლიდები: ' + clientRequests.length + ', Support: ' + supportTickets.length);
+        } else if (relayReached || workerStatus === 404 || workerStatus === 0) {
+          showToast('Live Relay აქტიურია (Worker /api/sync სტატუსი: ' + (workerStatus || 'offline') + '). ლიდები: ' + clientRequests.length + ', Support: ' + supportTickets.length);
+        } else {
+          showToast('Sync პასუხი: HTTP ' + workerStatus);
+        }
+      }
+      return workerReached || relayReached;
     }
 
     if (syncChannel) {
