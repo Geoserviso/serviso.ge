@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+html_content = """<!DOCTYPE html>
 <html lang="ka">
 <head>
   <meta charset="UTF-8" />
@@ -62,7 +62,7 @@
         <span class="text-xl font-extrabold tracking-tight text-white">serviso<span class="text-blue-500">.ge</span></span>
       </a>
 
-      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+      <nav class="hidden md:flex items-center gap-6 ml-8 text-sm font-medium text-slate-300">
         <a href="#catalog" class="hover:text-blue-400 transition">სპეციალისტები</a>
         <a href="#categories" class="hover:text-blue-400 transition">კატეგორიები</a>
         <a href="#how-it-works" class="hover:text-blue-400 transition">როგორ მუშაობს</a>
@@ -97,7 +97,7 @@
         იპოვე სანდო ხელოსანი ან დასუფთავების სერვისი სწრაფად
       </h1>
       <p class="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto mb-8">
-        სანტექნიკი, ელექტრიკი, მალიარი, დალაგება, ევაკუატორი, სრული მაშტაბური სერვისი — შეარჩიე სპეციალისტი უბნისა და საჭიროების მიხედვით ან დატოვე მოთხოვნა.
+        სანტექნიკი, ელექტრიკი, რემონტი, მალიარი, დალაგება, ევაკუატორი, სრული მაშტაბური სერვისი  — შეარჩიე სპეციალისტი უბნისა და საჭიროების მიხედვით ან დატოვე მოთხოვნა.
       </p>
 
       <!-- SEARCH BAR -->
@@ -189,8 +189,7 @@
         <select id="filter-category" onchange="renderSpecialists()" class="h-10 px-3 rounded-xl glass-input text-sm text-white outline-none transition">
           <option value="all">ყველა კატეგორია</option>
           <option value="plumbing">სანტექნიკა</option>
-          <option value="electric">ელექტრიკი</option>
-          <option value="painter">მალიარი</option>
+          <option value="electric">ელექტრიკა</option>
           <option value="renovation">რემონტი</option>
           <option value="cleaning">დასუფთავება</option>
           <option value="facade_cleaning">ვიტრაჟების წმენდა</option>
@@ -548,6 +547,20 @@
     <span id="toast-message"></span>
   </div>
 
+  <!-- ADMIN LIVE NOTIFICATION BANNER -->
+  <div id="admin-live-notif" class="fixed top-20 right-5 z-50 hidden max-w-sm w-full bg-slate-900/95 border border-blue-500/40 text-white p-4 rounded-2xl shadow-2xl backdrop-blur-xl animate-fade">
+    <div class="flex items-start justify-between gap-3">
+      <div class="flex items-start gap-2.5">
+        <span id="admin-live-notif-icon" class="text-xl leading-none mt-0.5">🎧</span>
+        <div>
+          <p id="admin-live-notif-title" class="text-xs font-extrabold text-blue-300 uppercase tracking-wider">ახალი მიმართვა</p>
+          <p id="admin-live-notif-body" class="text-xs text-slate-200 mt-1 leading-relaxed"></p>
+        </div>
+      </div>
+      <button type="button" onclick="document.getElementById('admin-live-notif').classList.add('hidden')" class="text-slate-400 hover:text-white text-xs">✕</button>
+    </div>
+  </div>
+
   <script>
     const DISTRICTS = [
       'გლდანი',
@@ -608,6 +621,18 @@
       bankNote: 'გადახდის შემდეგ თანხა აისახება მითითებულ IBAN ანგარიშზე'
     };
 
+    // საერთო ბაზის (Cloud / Sync) კონფიგურაცია:
+    // თუ გსურს, რომ სხვა კომპიუტერებიდან გაგზავნილი მოთხოვნები და Support შეტყობინებები
+    // შენს ადმინ პანელშიც გამოჩნდეს (და არ დარჩეს მხოლოდ იმ კომპიუტერის localStorage-ში),
+    // შეგიძლია მიუთითო Sync Endpoint URL (მაგ. Cloudflare Worker / KV / webhook ან JSONBin/mock endpoint)
+    // ან ჩართო BroadcastChannel იმავე ბრაუზერის ჩანართებისთვის.
+    const DEFAULT_SYNC_CONFIG = {
+      syncEndpoint: localStorage.getItem('serviso_sync_endpoint_v3') || '',
+      syncApiKey: localStorage.getItem('serviso_sync_apikey_v3') || ''
+    };
+
+    const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('serviso_ge_sync_v3') : null;
+
     let specialists = JSON.parse(localStorage.getItem('serviso_specialists_v3')) || [];
     let pendingSpecialists = JSON.parse(localStorage.getItem('serviso_pending_specialists_v3')) || [];
     let clientRequests = JSON.parse(localStorage.getItem('serviso_requests_v3')) || [];
@@ -623,7 +648,108 @@
       return String(str || '').replace(/&/g, '&amp;').replace(/'/g, '&#39;').replace(/"/g, '&quot;');
     }
 
-    function saveAllState() {
+    function showAdminLiveNotification(icon, title, bodyText) {
+      const box = document.getElementById('admin-live-notif');
+      const iconEl = document.getElementById('admin-live-notif-icon');
+      const titleEl = document.getElementById('admin-live-notif-title');
+      const bodyEl = document.getElementById('admin-live-notif-body');
+      if (!box || !titleEl || !bodyEl) return;
+      if (iconEl) iconEl.textContent = icon || '🔔';
+      titleEl.textContent = title;
+      bodyEl.textContent = bodyText;
+      box.classList.remove('hidden');
+    }
+
+    async function pushEventToRemoteSync(eventType, payload) {
+      const endpoint = (localStorage.getItem('serviso_sync_endpoint_v3') || '').trim();
+      if (!endpoint) return;
+      const apiKey = (localStorage.getItem('serviso_sync_apikey_v3') || '').trim();
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (apiKey) headers['Authorization'] = 'Bearer ' + apiKey;
+        await fetch(endpoint, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ eventType, payload, sentAt: new Date().toISOString() })
+        });
+      } catch (_err) {
+        // ლოკალური შენახვა მაინც შესრულებულია
+      }
+    }
+
+    async function pullEventsFromRemoteSync() {
+      const endpoint = (localStorage.getItem('serviso_sync_endpoint_v3') || '').trim();
+      if (!endpoint) return;
+      const apiKey = (localStorage.getItem('serviso_sync_apikey_v3') || '').trim();
+      try {
+        const headers = {};
+        if (apiKey) headers['Authorization'] = 'Bearer ' + apiKey;
+        const res = await fetch(endpoint, { method: 'GET', headers });
+        if (!res.ok) return;
+        const data = await res.json();
+        let changed = false;
+
+        if (Array.isArray(data.supportTickets)) {
+          const existingIds = new Set(supportTickets.map(t => t.id));
+          data.supportTickets.forEach(t => {
+            if (t && t.id && !existingIds.has(t.id)) {
+              supportTickets.unshift(t);
+              changed = true;
+              showAdminLiveNotification('🎧', 'ახალი Support მოთხოვნა (' + t.id + ')', (t.name || '') + ': ' + (t.message || ''));
+            }
+          });
+        }
+
+        if (Array.isArray(data.clientRequests)) {
+          const existingLeadIds = new Set(clientRequests.map(r => r.id));
+          data.clientRequests.forEach(r => {
+            if (r && r.id && !existingLeadIds.has(r.id)) {
+              clientRequests.unshift(r);
+              changed = true;
+              showAdminLiveNotification('📩', 'ახალი კლიენტის მოთხოვნა (' + r.id + ')', (r.category || '') + ' • ' + (r.clientPhone || ''));
+            }
+          });
+        }
+
+        if (changed) {
+          saveAllState(false);
+          if (!document.getElementById('admin-modal').classList.contains('hidden')) {
+            renderAdminContent();
+          }
+        }
+      } catch (_err) {
+        // ქსელური შეცდომისას უხმაუროდ ვტოვებთ
+      }
+    }
+
+    if (syncChannel) {
+      syncChannel.onmessage = (event) => {
+        const msg = event.data;
+        if (!msg || !msg.type) return;
+        if (msg.type === 'NEW_SUPPORT_TICKET' && msg.ticket) {
+          if (!supportTickets.some(t => t.id === msg.ticket.id)) {
+            supportTickets.unshift(msg.ticket);
+            localStorage.setItem('serviso_support_v3', JSON.stringify(supportTickets));
+            updateSupportBadge();
+            showAdminLiveNotification('🎧', 'ახალი Support მოთხოვნა (' + msg.ticket.id + ')', msg.ticket.name + ': ' + msg.ticket.message);
+            if (!document.getElementById('admin-modal').classList.contains('hidden')) {
+              renderAdminContent();
+            }
+          }
+        } else if (msg.type === 'NEW_CLIENT_REQUEST' && msg.request) {
+          if (!clientRequests.some(r => r.id === msg.request.id)) {
+            clientRequests.unshift(msg.request);
+            localStorage.setItem('serviso_requests_v3', JSON.stringify(clientRequests));
+            showAdminLiveNotification('📩', 'ახალი მოთხოვნა (' + msg.request.id + ')', msg.request.category + ' • ' + msg.request.clientPhone);
+            if (!document.getElementById('admin-modal').classList.contains('hidden')) {
+              renderAdminContent();
+            }
+          }
+        }
+      };
+    }
+
+    function saveAllState(shouldPull = false) {
       localStorage.setItem('serviso_specialists_v3', JSON.stringify(specialists));
       localStorage.setItem('serviso_pending_specialists_v3', JSON.stringify(pendingSpecialists));
       localStorage.setItem('serviso_requests_v3', JSON.stringify(clientRequests));
@@ -632,6 +758,7 @@
       localStorage.setItem('serviso_transactions_v3', JSON.stringify(transactions));
       localStorage.setItem('serviso_pricing_v3', JSON.stringify(pricing));
       updateHeaderRevenuePill();
+      if (shouldPull) pullEventsFromRemoteSync();
     }
 
     function updateHeaderRevenuePill() {
@@ -864,7 +991,11 @@
       };
 
       clientRequests.unshift(newReq);
-      saveAllState();
+      saveAllState(false);
+      if (syncChannel) {
+        syncChannel.postMessage({ type: 'NEW_CLIENT_REQUEST', request: newReq });
+      }
+      pushEventToRemoteSync('NEW_CLIENT_REQUEST', newReq);
       e.target.reset();
       closeModal('request-modal');
       showToast('მოთხოვნა გაიგზავნა! სპეციალისტი მალე დაგიკავშირდებათ.');
@@ -924,7 +1055,7 @@
       };
 
       pendingSpecialists.unshift(draftSp);
-      saveAllState();
+      saveAllState(false);
       e.target.reset();
       closeModal('add-specialist-modal');
 
@@ -1149,7 +1280,7 @@
           status: 'წარმატებული'
         });
 
-        saveAllState();
+        saveAllState(false);
         renderSpecialists();
 
         document.getElementById('payment-modal-body').innerHTML = `
@@ -1196,6 +1327,7 @@
 
     function openAdminPanel() {
       document.getElementById('admin-modal').classList.remove('hidden');
+      pullEventsFromRemoteSync();
       switchAdminTab(currentAdminTab);
     }
 
@@ -1344,6 +1476,7 @@
         container.innerHTML = `
           <div class="flex items-center justify-between mb-4">
             <h4 class="font-bold text-white">კლიენტების მოთხოვნები (${clientRequests.length})</h4>
+            <button type="button" onclick="pullEventsFromRemoteSync()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-blue-300">↻ განახლება</button>
           </div>
           ${clientRequests.length === 0 ? `
             <div class="bg-slate-900 rounded-2xl border border-slate-800 p-10 text-center text-xs text-slate-400">
@@ -1378,9 +1511,18 @@
           `}
         `;
       } else if (currentAdminTab === 'support') {
+        const currentEndpoint = localStorage.getItem('serviso_sync_endpoint_v3') || '';
         container.innerHTML = `
-          <div class="flex items-center justify-between mb-4">
-            <h4 class="font-bold text-white">დახმარების ცენტრის მიმართვები (${supportTickets.length})</h4>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h4 class="font-bold text-white">დახმარების ცენტრის მიმართვები (${supportTickets.length})</h4>
+              <p class="text-[11px] text-slate-400">
+                ${currentEndpoint
+                  ? 'სინქრონიზაცია ჩართულია: სხვა კომპიუტერიდან გამოგზავნილი Support შეტყობინებები აქაც მოდის.'
+                  : 'შენიშვნა: ამჟამად მონაცემები ინახება ბრაუზერის localStorage-ში. სხვა კომპიუტერიდან შემოსული შეტყობინებების მისაღებად დააკავშირეთ Sync URL („უსაფრთხოება“ ან სერვერული endpoint).'}
+              </p>
+            </div>
+            <button type="button" onclick="pullEventsFromRemoteSync()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-blue-300">↻ განახლება</button>
           </div>
           ${supportTickets.length === 0 ? `
             <div class="bg-slate-900 rounded-2xl border border-slate-800 p-10 text-center text-xs text-slate-400">
@@ -1470,31 +1612,65 @@
           </div>
         `;
       } else if (currentAdminTab === 'security') {
+        const savedSyncUrl = localStorage.getItem('serviso_sync_endpoint_v3') || '';
+        const savedSyncKey = localStorage.getItem('serviso_sync_apikey_v3') || '';
         container.innerHTML = `
-          <div class="max-w-md bg-slate-900 p-6 rounded-2xl border border-slate-800">
-            <h4 class="font-bold text-base text-white mb-1">ადმინ პანელის PIN-კოდით დაცვა</h4>
-            <p class="text-xs text-slate-400 mb-4">დააყენეთ პაროლი/PIN, რომ სხვა ვიზიტორებმა ვერ გახსნან ადმინ პანელი.</p>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800">
+              <h4 class="font-bold text-base text-white mb-1">ადმინ პანელის PIN-კოდით დაცვა</h4>
+              <p class="text-xs text-slate-400 mb-4">დააყენეთ პაროლი/PIN, რომ სხვა ვიზიტორებმა ვერ გახსნან ადმინ პანელი.</p>
 
-            <form onsubmit="adminSavePin(event)" class="space-y-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1">ახალი PIN კოდი (4-8 სიმბოლო)</label>
-                <input id="new-admin-pin" type="text" maxlength="8" value="${adminPin}" placeholder="მაგ: 1234" class="w-full h-11 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono text-white" />
-              </div>
-              <div class="flex gap-2">
-                <button type="submit" class="flex-1 h-11 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl">PIN-ის შენახვა</button>
-                ${adminPin ? '<button type="button" onclick="adminRemovePin()" class="px-4 h-11 bg-rose-500/20 text-rose-300 text-xs font-bold rounded-xl">PIN-ის მოხსნა</button>' : ''}
-              </div>
-            </form>
+              <form onsubmit="adminSavePin(event)" class="space-y-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">ახალი PIN კოდი (4-8 სიმბოლო)</label>
+                  <input id="new-admin-pin" type="text" maxlength="8" value="${adminPin}" placeholder="მაგ: 1234" class="w-full h-11 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono text-white" />
+                </div>
+                <div class="flex gap-2">
+                  <button type="submit" class="flex-1 h-11 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl">PIN-ის შენახვა</button>
+                  ${adminPin ? '<button type="button" onclick="adminRemovePin()" class="px-4 h-11 bg-rose-500/20 text-rose-300 text-xs font-bold rounded-xl">PIN-ის მოხსნა</button>' : ''}
+                </div>
+              </form>
+            </div>
+
+            <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800">
+              <h4 class="font-bold text-base text-white mb-1">სხვა მოწყობილობებთან სინქრონიზაცია (Remote Sync)</h4>
+              <p class="text-xs text-slate-400 mb-4">თუ გინდათ, სხვა კომპიუტერიდან გაგზავნილი მოთხოვნები და Support შეტყობინებები ავტომატურად მოვიდეს თქვენს ადმინ პანელში, მიუთითეთ ბექენდ/Worker Webhook URL.</p>
+
+              <form onsubmit="adminSaveSyncConfig(event)" class="space-y-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">Sync Endpoint URL</label>
+                  <input id="admin-sync-url" type="url" value="${escapeAttr(savedSyncUrl)}" placeholder="https://your-worker.workers.dev/api/sync" class="w-full h-11 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono text-white" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">API Key / Token (არასავალდებულო)</label>
+                  <input id="admin-sync-key" type="password" value="${escapeAttr(savedSyncKey)}" placeholder="••••••••" class="w-full h-11 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono text-white" />
+                </div>
+                <div class="flex gap-2">
+                  <button type="submit" class="flex-1 h-11 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl">სინქრონიზაციის შენახვა</button>
+                  <button type="button" onclick="pullEventsFromRemoteSync()" class="px-4 h-11 bg-slate-800 hover:bg-slate-700 text-blue-300 text-xs font-bold rounded-xl">ტესტი</button>
+                </div>
+              </form>
+            </div>
           </div>
         `;
       }
+    }
+
+    function adminSaveSyncConfig(e) {
+      e.preventDefault();
+      const urlVal = (document.getElementById('admin-sync-url')?.value || '').trim();
+      const keyVal = (document.getElementById('admin-sync-key')?.value || '').trim();
+      localStorage.setItem('serviso_sync_endpoint_v3', urlVal);
+      localStorage.setItem('serviso_sync_apikey_v3', keyVal);
+      showToast('სინქრონიზაციის პარამეტრები შეინახა');
+      if (urlVal) pullEventsFromRemoteSync();
     }
 
     function adminToggleTop(id) {
       const sp = specialists.find(s => s.id === id);
       if (sp) {
         sp.isTop = !sp.isTop;
-        saveAllState();
+        saveAllState(false);
         renderSpecialists();
         renderAdminContent();
         showToast(sp.isTop ? 'TOP სტატუსი ჩაირთო' : 'TOP სტატუსი მოიხსნა');
@@ -1505,7 +1681,7 @@
       const sp = specialists.find(s => s.id === id);
       if (sp) {
         sp.verified = !sp.verified;
-        saveAllState();
+        saveAllState(false);
         renderSpecialists();
         renderAdminContent();
       }
@@ -1515,7 +1691,7 @@
       const sp = specialists.find(s => s.id === id);
       if (sp) {
         sp.isBlocked = !sp.isBlocked;
-        saveAllState();
+        saveAllState(false);
         renderSpecialists();
         renderAdminContent();
         showToast(sp.isBlocked ? 'პროფილი დაიბლოკა' : 'პროფილი განიბლოკა');
@@ -1524,7 +1700,7 @@
 
     function adminDeleteSpecialist(id) {
       specialists = specialists.filter(s => s.id !== id);
-      saveAllState();
+      saveAllState(false);
       renderSpecialists();
       renderAdminContent();
       showToast('სპეციალისტი წაიშალა');
@@ -1532,13 +1708,13 @@
 
     function adminUpdateLeadStatus(idx, status) {
       clientRequests[idx].status = status;
-      saveAllState();
+      saveAllState(false);
       showToast('ლიდის სტატუსი განახლდა');
     }
 
     function adminDeleteLead(idx) {
       clientRequests.splice(idx, 1);
-      saveAllState();
+      saveAllState(false);
       renderAdminContent();
       showToast('მოთხოვნა წაიშალა');
     }
@@ -1549,7 +1725,7 @@
       pricing.top30 = Number(document.getElementById('admin-price-top30').value) || 45;
       pricing.iban = (document.getElementById('admin-pay-iban')?.value || pricing.iban).trim();
       pricing.recipient = (document.getElementById('admin-pay-recipient')?.value || pricing.recipient).trim();
-      saveAllState();
+      saveAllState(false);
       renderSpecialists();
       showToast('TOP პაკეტის ფასები და IBAN განახლდა!');
     }
@@ -1595,7 +1771,11 @@
         createdAt: new Date().toLocaleString('ka-GE', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })
       };
       supportTickets.unshift(ticket);
-      saveAllState();
+      saveAllState(false);
+      if (syncChannel) {
+        syncChannel.postMessage({ type: 'NEW_SUPPORT_TICKET', ticket });
+      }
+      pushEventToRemoteSync('NEW_SUPPORT_TICKET', ticket);
       e.target.reset();
       closeModal('support-modal');
       showToast('შეტყობინება გაიგზავნა დახმარების ცენტრში!');
@@ -1604,7 +1784,7 @@
     function adminUpdateSupportStatus(idx, status) {
       if (supportTickets[idx]) {
         supportTickets[idx].status = status;
-        saveAllState();
+        saveAllState(false);
         renderAdminContent();
         showToast('Support შეტყობინების სტატუსი განახლდა');
       }
@@ -1612,7 +1792,7 @@
 
     function adminDeleteSupportTicket(idx) {
       supportTickets.splice(idx, 1);
-      saveAllState();
+      saveAllState(false);
       renderAdminContent();
       showToast('Support შეტყობინება წაიშალა');
     }
@@ -1621,6 +1801,14 @@
     updateSupportBadge();
     updateHeaderRevenuePill();
     renderSpecialists();
+    pullEventsFromRemoteSync();
+    setInterval(pullEventsFromRemoteSync, 15000);
   </script>
 </body>
 </html>
+"""
+
+with open("index.html", "w", encoding="utf-8") as f:
+    f.write(html_content.strip() + "\n")
+
+print("Updated index.html successfully.")
