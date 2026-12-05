@@ -203,3 +203,58 @@ main::after{content:"";position:absolute;z-index:-1;pointer-events:none;left:-34
 @media(max-width:1190px){.hero-house{right:-35px;width:49vw}}
 @media(max-width:850px){.hero-house{opacity:.46!important;right:-110px;width:79vw;mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.42) 24%,#000 90%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.42) 24%,#000 90%)}}
 @media(max-width:570px){.hero-house{right:-145px;width:120vw;opacity:.19!important;background-position:65% center}.feature-photo{opacity:.42}}
+
+
+/* v5 — specialist registration modal: actual interactive component, scoped */
+#add-specialist-modal.specialist-modal-overlay{background:rgba(1,8,20,.82);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);overscroll-behavior:contain}
+.specialist-modal-shell{position:relative;isolation:isolate;width:min(720px,100%);max-height:min(94vh,940px);overflow:hidden;border:1px solid #23bff6;border-radius:32px;background:linear-gradient(145deg,#063052,#041629 26%,#06182f 78%,#073451);box-shadow:0 0 0 1px #27ddff37,inset 0 0 0 1px #ffffff0d,0 0 20px #03b9ff55,0 0 75px #0b6ad944,0 35px 100px #000c;color:#f4faff;font-family:'Noto Sans Georgian',sans-serif}
+.specialist-modal-shell::before{content:"";position:absolute;inset:-1px;z-index:-1;pointer-events:none;border-radius:inherit;background:radial-gradient(ellipse 55% 12% at 8% 0%,#0cbdff45,transparent 80%),radial-gradient(ellipse 50% 8% at 90% 100%,#00d6ff44,transparent 70%)}
+.specialist-modal-decoration{position:absolute;top:-66px;left:-110px;width:280px;height:170px;border:1px solid #1bc7ff9e;border-radius:50%;transform:rotate(-18deg);box-shadow:0 0 23px #039aff65,0 0 78px #046bfb40;pointer-events:none}
+.specialist-modal-inner{position:relative;padding:28px 34px 20px;max-height:min(94vh,940px);overflow-y:auto;scrollbar-color:#167fbd #041527;scrollbar-width:thin}
+.specialist-modal-header{display:flex;align-items:center;gap:16px;margin-bottom:23px;padding-right:24px}
+.specialist-modal-symbol{width:56px;height:56px;flex:0 0 56px;display:grid;place-items:center;border:1px solid #168ac6;border-radius:15px;color:#30d8ff;background:linear-gradient(145deg,#0865a2,#082945 65%);box-shadow:0 0 15px #0eb4ff4a,inset 0 1px 1px #ffffff20}
+.specialist-modal-symbol svg{width:35px;height:35px;filter:drop-shadow(0 0 7px #08c7ff88)}
+.specialist-modal-headcopy{min-width:0}
+.specialist-modal-headcopy h2{margin:0 0 7px;font-size:clamp(18px,2vw,25px);font-weight:900;line-height:1.3;letter-spacing:-.035em}
+.specialist-modal-headcopy p{margin:0;font-size:11.5px;font-weight:500;color:#adc4d9;line-height:1.55}
+.specialist-modal-close{position:absolute;right:24px;top:24px;display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid #219bd582;border-radius:50%;background:linear-gradient(150deg,#124466,#09253e);color:white;cursor:pointer;box-shadow:0 0 18px #008fff33;transition:.2s}
+.specialist-modal-close:hover{background:#117ab5;box-shadow:0 0 22px #04bfff70}
+.specialist-modal-close svg{width:19px;height:19px}
+.specialist-fields-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 20px}
+.specialist-field{min-width:0;display:flex;flex-direction:column;gap:7px}
+.specialist-field-full{grid-column:1/-1}
+.specialist-field>label,.specialist-plans-fieldset>legend{font-weight:750;font-size:11.8px;line-height:1.45;color:#f3f8ff}
+.specialist-field>label span,.specialist-plans-fieldset>legend span{color:#54dbff}
+.specialist-input-wrap{position:relative;min-width:0;display:flex;align-items:center;gap:11px;border:1px solid #267eb7;border-radius:12px;background:linear-gradient(180deg,#031325,#06172b);min-height:45px;padding:0 13px;box-shadow:inset 0 2px 6px #0006,0 0 1px #07c8ff4a;transition:border-color .2s,box-shadow .2s}
+.specialist-input-wrap:focus-within{border-color:#32dbff;box-shadow:inset 0 2px 6px #0006,0 0 0 2px #21befe1f,0 0 17px #129ef343}
+.specialist-input-wrap>svg{width:20px;height:20px;flex:0 0 20px;fill:none;stroke:#29cfff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.specialist-input-wrap input,.specialist-input-wrap select,.specialist-input-wrap textarea{font-family:inherit;min-width:0;width:100%;height:43px;padding:0;border:0!important;outline:0!important;color:#f2faff;background:transparent!important;box-shadow:none!important;font-size:12.8px;font-weight:600;line-height:1.5}
+.specialist-input-wrap :is(input,textarea)::placeholder{color:#829ebd;opacity:1;font-weight:400}
+.specialist-input-wrap select{padding-right:18px;appearance:none;-webkit-appearance:none;cursor:pointer}
+.specialist-input-wrap select option{color:white;background:#081a2d}
+.specialist-select-wrap{padding-right:13px}
+.specialist-chevron{width:8px;height:8px;flex:0 0 8px;border-right:2px solid #d3e5f1;border-bottom:2px solid #d3e5f1;transform:rotate(45deg) translateY(-2px);pointer-events:none}
+.specialist-textarea-wrap{align-items:flex-start;padding-top:12px;padding-bottom:10px}
+.specialist-textarea-wrap>svg{margin-top:4px}
+.specialist-input-wrap textarea{min-height:55px;height:55px;resize:vertical;padding-top:1px;padding-bottom:2px;line-height:1.55}
+.specialist-plans-fieldset{min-width:0;margin:19px 0 20px;border:0;padding:0}
+.specialist-plans-fieldset legend{margin-bottom:11px}
+.specialist-plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.specialist-plan-card{position:relative;display:flex;flex-direction:column;gap:8px;min-width:0;padding:15px 17px;border:1px solid #32658e;border-radius:15px;background:linear-gradient(135deg,#0c2a46,#071c32);box-shadow:inset 0 1px #ffffff10;cursor:pointer;transition:border-color .22s,background .22s,box-shadow .22s,transform .22s}
+.specialist-plan-card:hover{transform:translateY(-1px);border-color:#12bafb}
+.specialist-plan-card:has(input:checked){border-color:#16d5ff;background:linear-gradient(125deg,#063e6d,#073055 65%,#05416f);box-shadow:inset 0 0 0 1px #1b9fff78,0 0 19px #00beff56,0 0 1px 1px #07cfff66}
+.specialist-plan-card:focus-within{outline:2px solid #7fdfff;outline-offset:2px}
+.specialist-plan-card input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.specialist-plan-row{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.specialist-plan-name{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:900}
+.specialist-plan-name svg{width:20px;height:20px;fill:none;stroke:#ffc947;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.specialist-radio-mark{width:19px;height:19px;flex:0 0 19px;border:2px solid #94b8d4;border-radius:50%;background:#09182d}
+.specialist-plan-card:has(input:checked) .specialist-radio-mark{border-color:#6de2ff;background:radial-gradient(circle,#fff 0 31%,#147eff 35% 72%,#052340 75%);box-shadow:0 0 0 4px #1198fe16,0 0 13px #0d98ffe3}
+.specialist-plan-price{font-size:22px;line-height:1;font-weight:900;color:white}
+.specialist-plan-note{font-size:10.5px;line-height:1.65;color:#afc8e1;font-weight:500}
+.specialist-modal-submit{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:53px;padding:10px 16px;border:1px solid #5cdbff;border-radius:13px;background:linear-gradient(180deg,#15c0ff,#077df7 63%,#1454e9);box-shadow:inset 0 1px 0 #ffffff8c,0 0 16px #05b7ff73,0 9px 20px #007afd44;font-family:inherit;font-size:14px;font-weight:900;color:white;cursor:pointer;transition:filter .2s,transform .2s}
+.specialist-modal-submit:hover{filter:brightness(1.14);transform:translateY(-1px)}
+.specialist-modal-submit svg{width:19px;height:19px;stroke:white;stroke-width:2;fill:none;stroke-linejoin:round}
+.specialist-submit-arrow{font-family:Arial,sans-serif;font-size:22px;font-weight:500}
+.specialist-modal-footnote{margin:11px 0 0;text-align:center;font-size:10px;line-height:1.55;color:#87a8c1}
+@media(max-width:640px){.specialist-modal-shell{border-radius:21px;max-height:96vh}.specialist-modal-inner{max-height:96vh;padding:22px 17px 18px}.specialist-modal-header{gap:9px;padding-right:22px;margin-bottom:18px}.specialist-modal-symbol{width:39px;height:39px;flex-basis:39px;border-radius:11px}.specialist-modal-symbol svg{width:25px;height:25px}.specialist-modal-headcopy h2{font-size:16px;line-height:1.25}.specialist-modal-headcopy p{font-size:10px}.specialist-modal-close{width:30px;height:30px;right:13px;top:14px}.specialist-fields-grid{grid-template-columns:1fr;gap:11px}.specialist-field>label{font-size:11.5px}.specialist-input-wrap{min-height:44px}.specialist-plan-grid{gap:8px}.specialist-plan-card{padding:11px 10px;border-radius:12px;gap:8px}.specialist-plan-name{font-size:11px;gap:4px}.specialist-plan-name svg{width:15px;height:15px}.specialist-plan-price{font-size:18px}.specialist-plan-note{font-size:9px}.specialist-modal-submit{min-height:50px;font-size:12px}.specialist-plans-fieldset{margin:14px 0 15px}.specialist-modal-footnote{font-size:9px}}

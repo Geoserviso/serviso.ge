@@ -227,75 +227,102 @@
     </div>
   </div>
 
-  <!-- MODAL 3: ADD SPECIALIST -->
-  <div id="add-specialist-modal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
-    <div class="glass-panel text-slate-100 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl animate-fade max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between mb-4">
-        <div>
-          <h3 class="text-xl font-bold text-white">სპეციალისტის პროფილის დამატება</h3>
-          <p class="text-xs text-slate-400">პროფილი კატალოგში გამოჩნდება არჩეული პაკეტის დადასტურების შემდეგ.</p>
+  <!-- MODAL 3: ADD SPECIALIST — v5 neon/glass visual, original form behavior retained -->
+  <div id="add-specialist-modal" class="fixed inset-0 z-50 hidden modal-backdrop specialist-modal-overlay flex items-center justify-center p-3 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="sp-modal-heading" aria-describedby="sp-modal-description">
+    <div class="specialist-modal-shell animate-fade">
+      <div class="specialist-modal-decoration" aria-hidden="true"></div>
+      <div class="specialist-modal-inner">
+        <div class="specialist-modal-header">
+          <div class="specialist-modal-symbol" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11 16 5l10 6v10l-10 6L6 21V11Z"/><path d="m22 12-10 8m-2-9 12 7"/></svg>
+          </div>
+          <div class="specialist-modal-headcopy">
+            <h2 id="sp-modal-heading">სპეციალისტის პროფილის დამატება</h2>
+            <p id="sp-modal-description">შეავსე მონაცემები, აირჩიე TOP პაკეტი და გააგრძელე რეგისტრაცია.</p>
+          </div>
+          <button type="button" class="specialist-modal-close" onclick="closeModal('add-specialist-modal')" aria-label="ფანჯრის დახურვა">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6 18 18M18 6 6 18"/></svg>
+          </button>
         </div>
-        <button type="button" onclick="closeModal('add-specialist-modal')" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300">✕</button>
+
+        <form id="specialist-registration-form" onsubmit="submitNewSpecialist(event)">
+          <div class="specialist-fields-grid">
+            <div class="specialist-field">
+              <label for="sp-name">სპეციალისტის სახელი ან კომპანიის დასახელება <span aria-hidden="true">*</span></label>
+              <div class="specialist-input-wrap">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>
+                <input id="sp-name" required type="text" autocomplete="organization" maxlength="110" placeholder="მაგ.: გიორგი — სანტექნიკოსი" />
+              </div>
+            </div>
+            <div class="specialist-field">
+              <label for="sp-phone">ტელეფონის ნომერი <span aria-hidden="true">*</span></label>
+              <div class="specialist-input-wrap">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 3.3 9.4 3a1.2 1.2 0 0 1 1.2 1l.5 3a1.4 1.4 0 0 1-.6 1.3L8.6 9.7a15 15 0 0 0 5.7 5.7l1.4-1.9a1.4 1.4 0 0 1 1.3-.6l3 .5a1.2 1.2 0 0 1 1 1.2l-.3 3.2a2 2 0 0 1-2 1.8C10.1 19.6 4.4 13.9 4.4 5.3a2 2 0 0 1 1.8-2Z"/></svg>
+                <input id="sp-phone" required type="tel" autocomplete="tel" inputmode="tel" placeholder="599 00 00 00" />
+              </div>
+            </div>
+            <div class="specialist-field">
+              <label for="sp-category">კატეგორია <span aria-hidden="true">*</span></label>
+              <div class="specialist-input-wrap specialist-select-wrap">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                <select id="sp-category" required>
+                  <option value="plumbing">სანტექნიკა და გათბობა</option>
+                  <option value="electric">ელექტრიკა</option>
+                  <option value="renovation">რემონტი და ხელოსნები</option>
+                  <option value="cleaning">დასუფთავება</option>
+                  <option value="facade_cleaning">ვიტრაჟების გაწმენდა</option>
+                  <option value="cleaning_service">კომპლექსური დასუფთავება</option>
+                  <option value="window_cleaning">ფანჯრების წმენდა</option>
+                  <option value="industrial_climbing">სამრეწველო ალპინიზმი</option>
+                  <option value="tow_truck">ევაკუატორი</option>
+                </select>
+                <span class="specialist-chevron" aria-hidden="true"></span>
+              </div>
+            </div>
+            <div class="specialist-field">
+              <label for="sp-district">ქალაქი ან უბანი <span aria-hidden="true">*</span></label>
+              <div class="specialist-input-wrap specialist-select-wrap">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                <select id="sp-district" required></select>
+                <span class="specialist-chevron" aria-hidden="true"></span>
+              </div>
+            </div>
+            <div class="specialist-field">
+              <label for="sp-price">მომსახურების საწყისი ფასი <span aria-hidden="true">*</span></label>
+              <div class="specialist-input-wrap">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.8 8.5c-.8-.8-2-1.2-3.6-1.2-2.2 0-3.5 1-3.5 2.6 0 3.6 7.1 1.2 7.1 5.2 0 1.6-1.6 2.6-3.7 2.6-1.6 0-3-.5-3.9-1.5M12 5v14"/></svg>
+                <input id="sp-price" required type="text" placeholder="მაგ.: 40 ₾-დან" />
+              </div>
+            </div>
+            <div class="specialist-field">
+              <label for="sp-exp">გამოცდილება <span aria-hidden="true">*</span></label>
+              <div class="specialist-input-wrap">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>
+                <input id="sp-exp" required type="text" placeholder="მაგ.: 8 წელი" />
+              </div>
+            </div>
+            <div class="specialist-field specialist-field-full">
+              <label for="sp-desc">მომსახურების აღწერა <span aria-hidden="true">*</span></label>
+              <div class="specialist-input-wrap specialist-textarea-wrap">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4.7-1 10.5-10.5-3.7-3.7L5 15.3 4 20ZM13.6 6.7l3.7 3.7M14 20h6"/></svg>
+                <textarea id="sp-desc" required rows="2" placeholder="აღწერე, რა მომსახურებას სთავაზობ მომხმარებელს..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <fieldset class="specialist-plans-fieldset">
+            <legend>აირჩიე TOP პაკეტი <span aria-hidden="true">*</span></legend>
+            <div class="specialist-plan-grid" id="add-sp-plan-options"></div>
+          </fieldset>
+
+          <button id="add-sp-submit-btn" type="submit" class="specialist-modal-submit">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+            <span id="add-sp-submit-label">გაგრძელება და გადახდა</span>
+            <span class="specialist-submit-arrow" aria-hidden="true">→</span>
+          </button>
+          <p class="specialist-modal-footnote">პროფილი გამოქვეყნდება მხოლოდ გადახდის დადასტურების შემდეგ.</p>
+        </form>
       </div>
-
-      <form onsubmit="submitNewSpecialist(event)" class="space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">სპეციალისტის სახელი ან კომპანიის დასახელება *</label>
-            <input id="sp-name" required type="text" placeholder="მაგ.: გიორგი — სანტექნიკოსი" class="w-full h-11 px-3 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 outline-none focus:border-blue-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">ტელეფონის ნომერი *</label>
-            <input id="sp-phone" required type="tel" placeholder="599 00 00 00" class="w-full h-11 px-3 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 outline-none focus:border-blue-500" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">კატეგორია *</label>
-            <select id="sp-category" required class="w-full h-11 px-3 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-blue-500">
-              <option value="plumbing">სანტექნიკა და გათბობა</option>
-              <option value="electric">ელექტრიკა</option>
-              <option value="renovation">რემონტი და ხელოსნები</option>
-              <option value="cleaning">დასუფთავება</option>
-              <option value="facade_cleaning">ვიტრაჟების გაწმენდა</option>
-              <option value="cleaning_service">კომპლექსური დასუფთავება</option>
-              <option value="window_cleaning">ფანჯრების წმენდა</option>
-              <option value="industrial_climbing">სამრეწველო ალპინიზმი</option>
-              <option value="tow_truck">ევაკუატორი</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">ქალაქი ან უბანი *</label>
-            <select id="sp-district" required class="w-full h-11 px-3 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-blue-500"></select>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">მომსახურების საწყისი ფასი *</label>
-            <input id="sp-price" required type="text" placeholder="მაგ: 40₾-დან" class="w-full h-11 px-3 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 outline-none focus:border-blue-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">გამოცდილება *</label>
-            <input id="sp-exp" required type="text" placeholder="მაგ: 8 წელი" class="w-full h-11 px-3 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 outline-none focus:border-blue-500" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">მომსახურების აღწერა *</label>
-          <textarea id="sp-desc" required rows="2" placeholder="ჩამოთვალეთ ძირითადი სამუშაოები..." class="w-full p-3 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 outline-none focus:border-blue-500"></textarea>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-2">აირჩიეთ TOP პაკეტი *</label>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="add-sp-plan-options"></div>
-        </div>
-
-        <button type="submit" id="add-sp-submit-btn" class="w-full h-12 bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold rounded-xl text-sm transition shadow">
-          გაგრძელება და გადახდა
-        </button>
-      </form>
     </div>
   </div>
 
@@ -1074,33 +1101,31 @@
     function openAddSpecialistModal() {
       const container = document.getElementById('add-sp-plan-options');
       container.innerHTML = `
-        <label class="cursor-pointer border border-amber-500/40 bg-amber-500/10 rounded-xl p-3.5 flex flex-col justify-between has-[:checked]:border-amber-400 has-[:checked]:bg-amber-500/20 transition">
-          <div class="flex items-center justify-between mb-1">
-            <span class="text-xs font-bold text-amber-300">★ TOP 7 დღე</span>
-            <input type="radio" name="sp-plan" value="top7" checked onchange="updateAddSpButtonText()" class="text-amber-500" />
-          </div>
-          <span class="text-base font-extrabold text-white">${pricing.top7}₾</span>
-          <span class="text-[11px] text-slate-300 mt-0.5">გამოჩნდება გადახდის შემდეგ</span>
+        <label class="specialist-plan-card">
+          <input type="radio" name="sp-plan" value="top7" checked required onchange="updateAddSpButtonText()" aria-label="TOP პაკეტი 7 დღით" />
+          <span class="specialist-plan-row"><span class="specialist-plan-name"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 7 5 4 5-7 5 7 5-4-2 13H4L2 7Z"/></svg> TOP 7 დღე</span><span class="specialist-radio-mark" aria-hidden="true"></span></span>
+          <strong class="specialist-plan-price">${pricing.top7} ₾</strong>
+          <span class="specialist-plan-note">გამოჩენა კატალოგის TOP სექციაში 7 დღით</span>
         </label>
-
-        <label class="cursor-pointer border border-amber-500/50 bg-amber-500/15 rounded-xl p-3.5 flex flex-col justify-between has-[:checked]:border-amber-400 has-[:checked]:bg-amber-500/25 transition">
-          <div class="flex items-center justify-between mb-1">
-            <span class="text-xs font-bold text-amber-300">★ TOP 30 დღე</span>
-            <input type="radio" name="sp-plan" value="top30" onchange="updateAddSpButtonText()" class="text-amber-500" />
-          </div>
-          <span class="text-base font-extrabold text-white">${pricing.top30}₾</span>
-          <span class="text-[11px] text-slate-300 mt-0.5">პოპულარული • 1 თვე</span>
+        <label class="specialist-plan-card">
+          <input type="radio" name="sp-plan" value="top30" required onchange="updateAddSpButtonText()" aria-label="TOP პაკეტი 30 დღით" />
+          <span class="specialist-plan-row"><span class="specialist-plan-name"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 7 5 4 5-7 5 7 5-4-2 13H4L2 7Z"/></svg> TOP 30 დღე</span><span class="specialist-radio-mark" aria-hidden="true"></span></span>
+          <strong class="specialist-plan-price">${pricing.top30} ₾</strong>
+          <span class="specialist-plan-note">გამოჩენა კატალოგის TOP სექციაში 30 დღით</span>
         </label>
       `;
       updateAddSpButtonText();
-      document.getElementById('add-specialist-modal').classList.remove('hidden');
+      const modal = document.getElementById('add-specialist-modal');
+      modal.classList.remove('hidden');
+      const first = document.getElementById('sp-name');
+      if (first) first.focus({ preventScroll: true });
     }
 
     function updateAddSpButtonText() {
       const selected = document.querySelector('input[name="sp-plan"]:checked')?.value || 'top7';
       const amount = selected === 'top30' ? pricing.top30 : pricing.top7;
-      const btn = document.getElementById('add-sp-submit-btn');
-      btn.textContent = 'გადახდა და კატალოგში გამოქვეყნება (' + amount + '₾)';
+      const label = document.getElementById('add-sp-submit-label');
+      if (label) label.textContent = 'გაგრძელება და გადახდა (' + amount + ' ₾)';
     }
 
     function submitNewSpecialist(e) {
